@@ -2314,6 +2314,7 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
           </div>
         </div>
         <div class="sync-row"><span class="sr-dot" id="syncDot"></span><span id="syncStatusText">—</span></div>
+        <div class="msg" id="syncMsg"></div>
         <p class="muted" data-i18n="syncExplain">তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।</p>
         <button class="btn primary block" id="btnSyncNow" data-i18n="syncNowBtn">এখনই সিঙ্ক করো</button>
         <button class="btn danger block" id="btnLogout" data-i18n="logoutBtn" style="margin-top:10px">লগ আউট</button>
@@ -4475,6 +4476,28 @@ var deviceVerifiedFor = null;   /* user id whose binding passed this session */
 var deviceCheckPromise = null;  /* in-flight binding check, shared by callers */
 var pendingBlockKey = null;     /* I18N key of a block message to show after forced sign-out */
 var lastBlockKey = null;        /* last block message shown — re-rendered if the UI language changes */
+var pendingBlockEmail = "";     /* email named in the pending block message */
+var lastBlockEmail = "";        /* email named in the last block message shown */
+var lastSyncError = null;       /* last user_data error returned by the server — kept so the
+                                   Account view can show the REAL reason sync failed instead
+                                   of an endless unexplained "will retry" */
+/* The Google account this device is registered to, remembered locally
+   (saved on every binding-approved login on THIS device) so that when a
+   different Gmail is tried here, the block message can NAME the account
+   this device belongs to — students often have several Gmail accounts
+   and otherwise cannot tell which one they registered with. */
+var BOUND_EMAIL_KEY = "mockengine_bound_email";
+var boundDeviceEmail = "";
+try { boundDeviceEmail = localStorage.getItem(BOUND_EMAIL_KEY) || ""; } catch (e) {}
+function rememberBoundEmail(email){
+  if (!email) return;
+  boundDeviceEmail = email;
+  try { localStorage.setItem(BOUND_EMAIL_KEY, email); } catch (e) {}
+}
+function forgetBoundEmail(){
+  boundDeviceEmail = "";
+  try { localStorage.removeItem(BOUND_EMAIL_KEY); } catch (e) {}
+}
 try {
   deviceId = localStorage.getItem(DEVICE_ID_KEY);
   if (!deviceId){
@@ -4504,8 +4527,14 @@ var I18N_AUTH = {
   gisLoadFailMsg:{bn:"Google সাইন-ইন লোড হয়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",en:"Google sign-in couldn't load — check your internet connection and try again.",hi:"Google साइन-इन लोड नहीं हुआ — इंटरनेट कनेक्शन देखकर फिर कोशिश करो।"},
   deviceTakenMsg:{bn:"এই ডিভাইসে ইতিমধ্যে অন্য একটি Google অ্যাকাউন্ট দিয়ে রেজিস্ট্রেশন করা আছে, তাই এই ডিভাইসে অন্য কোনো Google অ্যাকাউন্ট দিয়ে লগইন করা যাবে না। যে Google অ্যাকাউন্ট দিয়ে প্রথমে রেজিস্ট্রেশন হয়েছিল, শুধু সেটা দিয়েই এখানে লগইন করতে হবে। Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This device is already registered with another Google account, so you can't log in here with a different Google account. Only the Google account that was first registered on this device can log in here. If you need to change your Gmail, please contact the admin.",hi:"यह डिवाइस पहले से ही किसी दूसरे Google खाते से रजिस्टर है, इसलिए इस डिवाइस पर किसी दूसरे Google खाते से लॉग इन नहीं होगा। यहाँ सिर्फ़ उसी Google खाते से लॉग इन होगा जिससे पहली बार रजिस्ट्रेशन हुआ था। Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
   userHasDeviceMsg:{bn:"এই Google অ্যাকাউন্ট দিয়ে এখন অন্য একটি ডিভাইসে লগইন করা আছে। একটা অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে — আগে ওই ডিভাইস থেকে লগ আউট করো, তারপর এখানে লগইন করো। কোনো সমস্যা হলে বা Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This Google account is currently logged in on another device. One account works on only one device at a time — log out from that device first, then log in here. If you face any problem or need to change your Gmail, please contact the admin.",hi:"इस Google खाते से अभी किसी दूसरे डिवाइस पर लॉग इन है। एक खाता एक समय में सिर्फ़ एक ही डिवाइस पर चलेगा — पहले उस डिवाइस से लॉग आउट करो, फिर यहाँ लॉग इन करो। कोई दिक्कत हो या Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
+  registeredEmailLine:{bn:"এই ডিভাইসে রেজিস্ট্রেশন করা Google অ্যাকাউন্ট: {email}",en:"Google account registered on this device: {email}",hi:"इस डिवाइस पर रजिस्टर Google खाता: {email}"},
+  yourAccountLine:{bn:"তোমার Google অ্যাকাউন্ট: {email}",en:"Your Google account: {email}",hi:"तुम्हारा Google खाता: {email}"},
+  syncPermMsg:{bn:"ক্লাউড সিঙ্ক সার্ভারের একটা permission সেটিং-এর জন্য আটকে আছে — এটা তোমার বা অ্যাপের ভুল নয়; Supabase-এ অ্যাডমিনকে একবার ঠিক করে দিতে হবে। ততক্ষণ তোমার সব ডেটা এই ডিভাইসে নিরাপদে আছে আর অ্যাপ পুরোপুরি চলবে — শুধু ক্লাউডে কপি যাচ্ছে না।",en:"Cloud sync is blocked by a permission setting on the server — it is not your fault or the app's; the admin needs to fix it once in Supabase. Until then, all your data stays safe on this device and the app works fully — it just is not being copied to the cloud.",hi:"क्लाउड सिंक सर्वर की एक permission सेटिंग की वजह से रुका है — यह तुम्हारी या ऐप की ग़लती नहीं है; एडमिन को Supabase में एक बार इसे ठीक करना होगा। तब तक तुम्हारा सारा डेटा इस डिवाइस पर सुरक्षित है और ऐप पूरी तरह चलेगा — बस क्लाउड में कॉपी नहीं जा रही।"},
+  syncFailMsg:{bn:"সিঙ্ক করা যাচ্ছে না — ইন্টারনেট ঠিক থাকলে কিছুক্ষণ পর নিজে থেকেই আবার চেষ্টা হবে। বারবার এমন হলে অ্যাডমিনকে জানাও।",en:"Couldn't sync — if your internet is fine, it will retry on its own shortly. If it keeps happening, tell the admin.",hi:"सिंक नहीं हो पा रहा — इंटरनेट ठीक हो तो थोड़ी देर में अपने आप फिर कोशिश होगी। बार-बार ऐसा हो तो एडमिन को बताओ।"},
   logoutBtn:{bn:"লগ আউট",en:"Log out",hi:"लॉग आउट"},
   syncNowBtn:{bn:"এখনই সিঙ্ক করো",en:"Sync now",hi:"अभी सिंक करो"},
+  syncRetryBtn:{bn:"আবার চেষ্টা করো",en:"Retry sync",hi:"फिर से कोशिश करो"},
+  syncErrorLine:{bn:"সিঙ্ক হয়নি — সার্ভারের উত্তর: {err}",en:"Couldn't sync — server said: {err}",hi:"सिंक नहीं हुआ — सर्वर का जवाब: {err}"},
   guestNote:{bn:"লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।",en:"The app also works fully without logging in — then your data stays only on this device (Guest mode).",hi:"लॉग इन किए बिना भी ऐप पूरी तरह चलेगा — तब डेटा सिर्फ़ इस डिवाइस पर रहेगा (Guest mode)।"},
   syncExplain:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।",en:"All your tests, scores and Revision Bank sync to the cloud automatically — after every save. You only ever see your own data.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank अपने आप क्लाउड में सिंक होते हैं — हर सेव के बाद। तुम सिर्फ़ अपना ही डेटा देखोगे।"},
   accountBtn:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
@@ -4520,7 +4549,7 @@ function syncStatusText(){
   if (syncStatus === "syncing") return L3("সিঙ্ক হচ্ছে…", "Syncing…", "सिंक हो रहा है…");
   if (syncStatus === "synced") return L3("সিঙ্ক হয়েছে ✓", "Synced ✓", "सिंक हो गया ✓");
   if (syncStatus === "offline") return L3("অফলাইন — পরে সিঙ্ক হবে", "Offline — will sync later", "ऑफ़लाइन — बाद में सिंक होगा");
-  if (syncStatus === "error") return L3("সিঙ্ক হয়নি — আবার চেষ্টা হবে", "Couldn't sync — will retry", "सिंक नहीं हुआ — फिर कोशिश होगी");
+  if (syncStatus === "error") return L3("সিঙ্ক হয়নি", "Couldn't sync", "सिंक नहीं हुआ");
   return L3("লগইন আছে", "Logged in", "लॉग इन हो");
 }
 function syncDotColor(){
@@ -4530,6 +4559,18 @@ function syncDotColor(){
   return "#FB7185";
 }
 function setSyncStatus(s){ syncStatus = s; renderAccountUI(); }
+/* The REAL reason the last sync failed, in the user's language, with the
+   server's own words kept verbatim — a "permission denied" from
+   PostgREST or a network failure is shown as-is, never hidden behind a
+   vague "will retry". Shown in the Home strip and the Account view. */
+var stripRetryMode = false; /* Home strip button currently acts as Retry */
+function syncErrorText(){
+  if (!lastSyncError) return syncStatusText();
+  var detail = lastSyncError.message || "";
+  if (lastSyncError.code && detail.indexOf(lastSyncError.code) < 0)
+    detail = detail ? detail + " [" + lastSyncError.code + "]" : lastSyncError.code;
+  return detail ? T("syncErrorLine", { err: detail }) : syncStatusText();
+}
 function userDisplayName(){
   if (!sbUser) return "";
   var md = sbUser.user_metadata || {};
@@ -4537,10 +4578,12 @@ function userDisplayName(){
 }
 function renderAccountUI(){
   var title = $("asTitle"), sub = $("asSub"), btn = $("asBtn"), dot = $("asDot");
+  var showErr = !!(sbUser && syncStatus === "error" && lastSyncError);
+  stripRetryMode = showErr;
   if (sbUser){
     if (title) title.textContent = userDisplayName();
-    if (sub) sub.textContent = syncStatusText();
-    if (btn) btn.textContent = T("accountBtn");
+    if (sub) sub.textContent = showErr ? syncErrorText() : syncStatusText();
+    if (btn) btn.textContent = showErr ? T("syncRetryBtn") : T("accountBtn");
   } else {
     if (title) title.textContent = T("stripLoginTitle");
     if (sub) sub.textContent = syncStatusText();
@@ -4554,8 +4597,19 @@ function renderAccountUI(){
     var un = $("acctUserName"), ue = $("acctUserEmail"), st = $("syncStatusText"), sd = $("syncDot");
     if (un) un.textContent = userDisplayName();
     if (ue) ue.textContent = sbUser.email || "";
-    if (st) st.textContent = syncStatusText();
+    if (st) st.textContent = showErr ? syncErrorText() : syncStatusText();
     if (sd) sd.style.background = syncDotColor();
+    var snb = $("btnSyncNow");
+    if (snb) snb.textContent = showErr ? T("syncRetryBtn") : T("syncNowBtn");
+    var sm = $("syncMsg");
+    if (sm){
+      if (syncStatus === "error" && lastSyncError){
+        var txt = syncErrorIsPermission() ? T("syncPermMsg") : T("syncFailMsg");
+        if (lastSyncError.message) txt += " (Server: " + lastSyncError.message + ")";
+        sm.textContent = txt;
+        sm.className = "msg err";
+      } else { sm.textContent = ""; sm.className = "msg"; }
+    }
   }
 }
 function openAccount(){ renderAccountUI(); show("view-account"); }
@@ -4587,15 +4641,31 @@ function scheduleCloudSync(){
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(function(){ uploadCloud(); }, 2000);
 }
+/* Record WHY a sync call failed. A 42501 / "permission denied" answer
+   from PostgREST means the server's tables were never granted to the
+   API roles — no retry from this app can ever fix that, so the Account
+   view names it plainly (admin fixes it once in Supabase) instead of
+   promising a retry that cannot succeed. */
+function noteSyncError(err){
+  lastSyncError = {
+    code: (err && err.code) ? String(err.code) : "",
+    message: (err && err.message) ? String(err.message) : ""
+  };
+  setSyncStatus(navigator.onLine ? "error" : "offline");
+}
+function syncErrorIsPermission(){
+  if (!lastSyncError) return false;
+  return lastSyncError.code === "42501" || /permission denied/i.test(lastSyncError.message || "");
+}
 function uploadCloud(){
   if (!sbClient || !sbUser) return;
   if (!navigator.onLine){ setSyncStatus("offline"); return; }
   setSyncStatus("syncing");
   var payload = { user_id: sbUser.id, data: currentStateObject(), updated_at: new Date().toISOString() };
   sbClient.from("user_data").upsert(payload, { onConflict: "user_id" }).then(function(res){
-    if (res && res.error) setSyncStatus(navigator.onLine ? "error" : "offline");
-    else { setSyncStatus("synced"); touchDeviceBinding(); }
-  }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
+    if (res && res.error) noteSyncError(res.error);
+    else { lastSyncError = null; setSyncStatus("synced"); touchDeviceBinding(); }
+  }, function(err){ noteSyncError(err); });
 }
 /* Replace local state with the cloud copy, then re-render the open view.
    Writes localStorage directly (not via saveData) so it cannot loop
@@ -4643,18 +4713,19 @@ function reconcileCloud(){
   syncReconciledFor = sbUser.id;
   setSyncStatus("syncing");
   sbClient.from("user_data").select("data, updated_at").eq("user_id", sbUser.id).maybeSingle().then(function(res){
-    if (res && res.error){ setSyncStatus(navigator.onLine ? "error" : "offline"); return; }
+    if (res && res.error){ noteSyncError(res.error); return; }
     var row = res ? res.data : null;
     if (row && row.data){
       var cloudTime = Date.parse(row.updated_at || "") || 0;
       if (!localHasRealData() || cloudTime > getLocalSavedAt()){
         applyCloudState(row.data, cloudTime);
+        lastSyncError = null;
         setSyncStatus("synced");
         return;
       }
     }
     uploadCloud();
-  }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
+  }, function(err){ noteSyncError(err); });
 }
 
 /* ---- device binding ----
@@ -4672,8 +4743,9 @@ function touchDeviceBinding(){
     .eq("user_id", sbUser.id).eq("device_id", deviceId)
     .then(function(){}, function(){});
 }
-function blockLogin(msgKey){
+function blockLogin(msgKey, email){
   pendingBlockKey = msgKey;
+  pendingBlockEmail = email || "";
   deviceVerifiedFor = null;
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
   var done = function(){
@@ -4683,13 +4755,28 @@ function blockLogin(msgKey){
   if (sbClient) sbClient.auth.signOut().then(done, done);
   else done();
 }
+/* The block message NAMES the account involved: for a device that is
+   registered to another Gmail, the registered account's email (as
+   remembered on this device); for an account active on another device,
+   that account's own email. Students often hold several Gmail accounts
+   and cannot act on a message that just says "another account". */
+function blockMessageText(key, email){
+  var text = T(key);
+  if (email){
+    var lineKey = (key === "deviceTakenMsg") ? "registeredEmailLine" : "yourAccountLine";
+    text += "\n" + T(lineKey).replace("{email}", email);
+  }
+  return text;
+}
 function showBlockMessage(){
   if (!pendingBlockKey) return;
   var key = pendingBlockKey; pendingBlockKey = null;
+  var email = pendingBlockEmail; pendingBlockEmail = "";
   lastBlockKey = key;
+  lastBlockEmail = email;
   openAccount();
   var msg = $("authMsg");
-  if (msg) showMsg(msg, T(key), false);
+  if (msg){ msg.style.whiteSpace = "pre-line"; showMsg(msg, blockMessageText(key, email), false); }
 }
 function enforceDeviceBinding(){
   if (!sbClient || !sbUser) return Promise.resolve(false);
@@ -4703,17 +4790,45 @@ function enforceDeviceBinding(){
       if (!sbUser || sbUser.id !== uidAtCheck) return false;
       if (res && !res.error && res.data && res.data.device_id && res.data.device_id !== deviceId){
         /* the account's binding now lives on another device */
-        blockLogin("userHasDeviceMsg");
+        blockLogin("userHasDeviceMsg", emailAtCheck);
         return false;
       }
       return sbClient.rpc("claim_device", { p_device_id: deviceId, p_user_id: uidAtCheck, p_email: emailAtCheck })
         .then(function(r){
           if (!sbUser || sbUser.id !== uidAtCheck) return false;
           if (r && r.error) return true; /* transient — re-checked next start */
-          var verdict = r ? r.data : null;
-          if (verdict === "device_taken"){ blockLogin("deviceTakenMsg"); return false; }
-          if (verdict === "user_has_device"){ blockLogin("userHasDeviceMsg"); return false; }
+          var verdict = (r && typeof r.data === "string") ? r.data : null;
+          if (verdict && verdict.indexOf("device_taken") === 0){
+            /* Name the account this device is registered to — including
+               registrations made before this app version existed, which
+               the local memory cannot know. Sources, best first: the
+               email claim_device itself returns after the verdict
+               ("device_taken:<email>", once the server function is
+               updated to include it); the binding row the server holds
+               for THIS device id (returned only when the server's
+               policies allow the lookup); the account this device last
+               completed a login with, remembered locally. */
+            var rpcEmail = verdict.charAt(12) === ":" ? verdict.slice(13).trim() : "";
+            if (rpcEmail){
+              /* The server named the account this device is registered
+                 to — remember it on this device too, so a later blocked
+                 login can still name it even if that check cannot reach
+                 the server. Cleared again on logout (doLogout). */
+              rememberBoundEmail(rpcEmail);
+              blockLogin("deviceTakenMsg", rpcEmail);
+              return false;
+            }
+            return sbClient.from("device_bindings").select("email").eq("device_id", deviceId).maybeSingle()
+              .then(function(lr){
+                var regEmail = (lr && !lr.error && lr.data && lr.data.email) ? lr.data.email : boundDeviceEmail;
+                if (regEmail) rememberBoundEmail(regEmail);
+                blockLogin("deviceTakenMsg", regEmail);
+                return false;
+              }, function(){ blockLogin("deviceTakenMsg", boundDeviceEmail); return false; });
+          }
+          if (verdict === "user_has_device"){ blockLogin("userHasDeviceMsg", emailAtCheck); return false; }
           deviceVerifiedFor = uidAtCheck;
+          rememberBoundEmail(emailAtCheck);
           touchDeviceBinding();
           return true;
         }, function(){ return true; });
@@ -4857,7 +4972,9 @@ function doLogout(){
   if (!sbClient) return;
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
   var finish = function(){
-    sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null; setSyncStatus("guest"); renderAccountUI();
+    sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null; lastSyncError = null;
+    forgetBoundEmail();
+    setSyncStatus("guest"); renderAccountUI();
   };
   var uidOut = sbUser ? sbUser.id : null;
   var unbind = uidOut
@@ -4867,7 +4984,16 @@ function doLogout(){
 }
 
 /* ---- wiring ---- */
-$("asBtn").addEventListener("click", openAccount);
+$("asBtn").addEventListener("click", function(){
+  /* While a sync error is showing, the strip button is a Retry button:
+     it re-runs the upload at once instead of just opening Account. */
+  if (stripRetryMode && sbUser){
+    if (!navigator.onLine){ setSyncStatus("offline"); return; }
+    uploadCloud();
+    return;
+  }
+  openAccount();
+});
 $("btnAccountBack").addEventListener("click", function(){ goHome(); });
 $("btnGoogleLogin").addEventListener("click", doGoogleLogin);
 $("btnLogout").addEventListener("click", doLogout);
@@ -4879,7 +5005,7 @@ var hav = document.querySelector(".header-actions .avatar");
 if (hav){ hav.style.cursor = "pointer"; hav.setAttribute("role", "button"); hav.setAttribute("aria-label", "Account"); hav.addEventListener("click", openAccount); }
 $("uiLangSel").addEventListener("change", function(){
   renderAccountUI();
-  if (lastBlockKey && !sbUser){ var m = $("authMsg"); if (m) showMsg(m, T(lastBlockKey), false); }
+  if (lastBlockKey && !sbUser){ var m = $("authMsg"); if (m){ m.style.whiteSpace = "pre-line"; showMsg(m, blockMessageText(lastBlockKey, lastBlockEmail), false); } }
 });
 window.addEventListener("online", function(){ if (sbUser) uploadCloud(); });
 window.addEventListener("offline", function(){ if (sbUser) setSyncStatus("offline"); });
