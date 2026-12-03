@@ -2297,6 +2297,7 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
           <span data-i18n="googleLoginBtn">Google দিয়ে লগইন করো</span>
         </button>
+        <div id="gisFallback" style="display:none;margin-top:14px;justify-content:center"></div>
         <p class="muted" style="margin:12px 0 0" data-i18n="guestNote">লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।</p>
       </div>
     </div>
@@ -4447,7 +4448,8 @@ renderLibrary();
 <script>
 /* ================= SUPABASE — GOOGLE LOGIN + CLOUD SYNC + DEVICE BINDING =================
    Guest mode (not logged in): the app works exactly as before, data only
-   in localStorage. Logged in (Google OAuth via Supabase): the whole app
+   in localStorage. Logged in (Google Identity Services ID token,
+   exchanged via Supabase signInWithIdToken — no redirect): the whole app
    state — the same JSON that saveData() writes to localStorage — is
    mirrored to the Supabase user_data table, one row per user (user_id =
    the user's auth id; row-level security on the server enforces
@@ -4496,6 +4498,10 @@ var I18N_AUTH = {
   googleLoginBtn:{bn:"Google দিয়ে লগইন করো",en:"Continue with Google",hi:"Google से लॉग इन करो"},
   loginNeedsNet:{bn:"লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো। ততক্ষণ Guest mode-এ অ্যাপ পুরোপুরি চলবে।",en:"Login needs internet — try again when you are back online. The app keeps working fully in Guest mode meanwhile.",hi:"लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो। तब तक ऐप Guest mode में पूरी तरह चलेगा।"},
   loginFailedMsg:{bn:"লগইন শুরু করা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করো।",en:"Couldn't start the login — check your internet and try again.",hi:"लॉग इन शुरू नहीं हो पाया — इंटरनेट देखकर फिर कोशिश करो।"},
+  loginPopupBlockedMsg:{bn:"Google সাইন-ইন উইন্ডোটা খুলল না — হয়তো তোমার ব্রাউজার পপআপ আটকেছে। নিচে আসা Google বোতামে ট্যাপ করো, অথবা ব্রাউজারের সেটিংসে এই সাইটের জন্য পপআপ Allow করে আবার চেষ্টা করো।",en:"The Google sign-in window didn't open — your browser may have blocked the popup. Tap the Google button that appeared below, or allow popups for this site in your browser settings and try again.",hi:"Google साइन-इन विंडो नहीं खुली — हो सकता है तुम्हारे ब्राउज़र ने पॉपअप रोक दिया हो। नीचे आए Google बटन पर टैप करो, या ब्राउज़र सेटिंग्स में इस साइट के लिए पॉपअप Allow करके फिर कोशिश करो।"},
+  loginCancelledMsg:{bn:"তুমি Google সাইন-ইন বন্ধ করে দিয়েছ, তাই লগইন হয়নি। লগইন করতে চাইলে আবার বোতামে ট্যাপ করো।",en:"You closed the Google sign-in, so the login didn't happen. Tap the button again whenever you're ready to log in.",hi:"तुमने Google साइन-इन बंद कर दिया, इसलिए लॉग इन नहीं हुआ। लॉग इन करना हो तो फिर से बटन पर टैप करो।"},
+  loginTokenFailedMsg:{bn:"Google সাইন-ইন হলেও অ্যাপে লগইন সম্পূর্ণ করা গেল না — আবার চেষ্টা করো। বারবার এমন হলে অ্যাডমিনকে জানাও।",en:"Google sign-in worked, but completing the login in the app failed — please try again. If it keeps happening, tell the admin.",hi:"Google साइन-इन हो गया, लेकिन ऐप में लॉग इन पूरा नहीं हो पाया — फिर से कोशिश करो। बार-बार ऐसा हो तो एडमिन को बताओ।"},
+  gisLoadFailMsg:{bn:"Google সাইন-ইন লোড হয়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",en:"Google sign-in couldn't load — check your internet connection and try again.",hi:"Google साइन-इन लोड नहीं हुआ — इंटरनेट कनेक्शन देखकर फिर कोशिश करो।"},
   deviceTakenMsg:{bn:"এই ডিভাইসে ইতিমধ্যে অন্য একটি Google অ্যাকাউন্ট দিয়ে রেজিস্ট্রেশন করা আছে, তাই এই ডিভাইসে অন্য কোনো Google অ্যাকাউন্ট দিয়ে লগইন করা যাবে না। যে Google অ্যাকাউন্ট দিয়ে প্রথমে রেজিস্ট্রেশন হয়েছিল, শুধু সেটা দিয়েই এখানে লগইন করতে হবে। Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This device is already registered with another Google account, so you can't log in here with a different Google account. Only the Google account that was first registered on this device can log in here. If you need to change your Gmail, please contact the admin.",hi:"यह डिवाइस पहले से ही किसी दूसरे Google खाते से रजिस्टर है, इसलिए इस डिवाइस पर किसी दूसरे Google खाते से लॉग इन नहीं होगा। यहाँ सिर्फ़ उसी Google खाते से लॉग इन होगा जिससे पहली बार रजिस्ट्रेशन हुआ था। Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
   userHasDeviceMsg:{bn:"এই Google অ্যাকাউন্ট দিয়ে এখন অন্য একটি ডিভাইসে লগইন করা আছে। একটা অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে — আগে ওই ডিভাইস থেকে লগ আউট করো, তারপর এখানে লগইন করো। কোনো সমস্যা হলে বা Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This Google account is currently logged in on another device. One account works on only one device at a time — log out from that device first, then log in here. If you face any problem or need to change your Gmail, please contact the admin.",hi:"इस Google खाते से अभी किसी दूसरे डिवाइस पर लॉग इन है। एक खाता एक समय में सिर्फ़ एक ही डिवाइस पर चलेगा — पहले उस डिवाइस से लॉग आउट करो, फिर यहाँ लॉग इन करो। कोई दिक्कत हो या Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
   logoutBtn:{bn:"লগ আউট",en:"Log out",hi:"लॉग आउट"},
@@ -4717,28 +4723,130 @@ function enforceDeviceBinding(){
   return deviceCheckPromise;
 }
 
-/* ---- Google login ---- */
+/* ---- Google login — Google Identity Services ID-token flow ----
+   No page redirect and no Supabase OAuth hop: GIS (the same
+   accounts.google.com/gsi/client script the Drive backup uses) opens
+   Google's sign-in UI right on this page. The chooser shows the app
+   name from the Google Cloud consent screen ("MockEngine") — the
+   Supabase domain never appears — and the user never leaves the app,
+   so there is no redirect URL that can land on a 404. GIS returns an
+   ID token (credential JWT), which is exchanged for a Supabase session
+   with signInWithIdToken; onAuthStateChange then runs the usual
+   device-binding check and cloud sync via handleSession().
+   Nonce: a fresh random nonce is generated per attempt; its SHA-256
+   hash goes to GIS initialize() and the raw nonce to
+   signInWithIdToken(), exactly as Supabase expects. */
+var GOOGLE_WEB_CLIENT_ID = "984862901791-2rmcl8ree21qdutm8gn7rprk2jbaf8dj.apps.googleusercontent.com";
+var gisLoginBusy = false;
+var gisLoginNonce = null; /* raw nonce paired with the hashed one given to GIS */
+function gisRandomNonce(){
+  var bytes = new Uint8Array(24), i, h, hex = "";
+  if (window.crypto && typeof crypto.getRandomValues === "function") crypto.getRandomValues(bytes);
+  else for (i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  for (i = 0; i < bytes.length; i++){ h = bytes[i].toString(16); hex += (h.length < 2 ? "0" : "") + h; }
+  return hex;
+}
+function gisSha256Hex(text){
+  if (!(window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function" && window.TextEncoder))
+    return Promise.resolve(null);
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+    var bytes = new Uint8Array(buf), i, h, hex = "";
+    for (i = 0; i < bytes.length; i++){ h = bytes[i].toString(16); hex += (h.length < 2 ? "0" : "") + h; }
+    return hex;
+  }, function(){ return null; });
+}
+function gisSetLoginBusy(busy){
+  gisLoginBusy = busy;
+  var btn = $("btnGoogleLogin");
+  if (btn) btn.disabled = busy;
+}
+function gisLoginFail(msgKey, detail){
+  gisSetLoginBusy(false);
+  var msg = $("authMsg");
+  if (msg){
+    var text = T(msgKey);
+    if (detail) text += " (" + detail + ")";
+    showMsg(msg, text, false);
+  }
+}
+function handleGoogleCredential(resp){
+  if (!resp || !resp.credential){ gisLoginFail("loginCancelledMsg"); return; }
+  if (!sbClient){ gisLoginFail("loginTokenFailedMsg"); return; }
+  gisSetLoginBusy(true);
+  var params = { provider: "google", token: resp.credential };
+  if (gisLoginNonce) params.nonce = gisLoginNonce;
+  sbClient.auth.signInWithIdToken(params).then(function(res){
+    if (res && res.error){ gisLoginFail("loginTokenFailedMsg", res.error.message); return; }
+    gisSetLoginBusy(false);
+    /* onAuthStateChange → handleSession: device binding, then sync */
+  }, function(err){
+    gisLoginFail("loginTokenFailedMsg", err && err.message ? err.message : null);
+  });
+}
+function gisShowFallbackButton(){
+  /* One Tap couldn't be displayed (popup/cookie restrictions): fall
+     back to Google's own rendered button, which opens the account
+     chooser as a real popup when tapped. Same initialize() config and
+     callback, so the credential lands in handleGoogleCredential(). */
+  var wrap = $("gisFallback");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  wrap.style.display = "flex";
+  try {
+    google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", text: "continue_with", width: 280 });
+  } catch (e) {}
+}
 function doGoogleLogin(){
   var msg = $("authMsg");
   if (!sbClient || !navigator.onLine){
     if (msg) showMsg(msg, T("loginNeedsNet"), false);
     return;
   }
-  var btn = $("btnGoogleLogin");
-  if (btn) btn.disabled = true;
+  if (gisLoginBusy) return;
+  if (!(window.google && google.accounts && google.accounts.id && typeof google.accounts.id.initialize === "function")){
+    /* GIS script may still be loading — wait briefly, then fail clearly */
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      if (window.google && google.accounts && google.accounts.id){ clearInterval(iv); doGoogleLogin(); }
+      else if (tries >= 20){ clearInterval(iv); if (msg) showMsg(msg, T("gisLoadFailMsg"), false); }
+    }, 300);
+    return;
+  }
   lastBlockKey = null;
   if (msg) clearMsg(msg);
-  /* No redirectTo: Supabase returns the user to the project's configured
-     Site URL (the app itself) after Google sign-in. */
-  sbClient.auth.signInWithOAuth({ provider: "google" }).then(function(res){
-    if (res && res.error){
-      if (btn) btn.disabled = false;
-      if (msg) showMsg(msg, res.error.message, false);
+  var fb = $("gisFallback");
+  if (fb){ fb.style.display = "none"; fb.innerHTML = ""; }
+  gisSetLoginBusy(true);
+  gisLoginNonce = gisRandomNonce();
+  gisSha256Hex(gisLoginNonce).then(function(hashedNonce){
+    if (!hashedNonce) gisLoginNonce = null; /* no SHA-256 here — proceed without a nonce */
+    try {
+      var cfg = {
+        client_id: GOOGLE_WEB_CLIENT_ID,
+        callback: handleGoogleCredential,
+        auto_select: false,
+        cancel_on_tap_outside: false
+      };
+      if (hashedNonce) cfg.nonce = hashedNonce;
+      google.accounts.id.initialize(cfg);
+      google.accounts.id.prompt(function(notification){
+        if (!notification) return;
+        if (typeof notification.isNotDisplayed === "function" && notification.isNotDisplayed()){
+          gisSetLoginBusy(false);
+          gisShowFallbackButton();
+          if (msg) showMsg(msg, T("loginPopupBlockedMsg"), false);
+        } else if (typeof notification.isSkippedMoment === "function" && notification.isSkippedMoment()){
+          gisSetLoginBusy(false);
+          gisShowFallbackButton();
+          if (msg) showMsg(msg, T("loginPopupBlockedMsg"), false);
+        } else if (typeof notification.isDismissedMoment === "function" && notification.isDismissedMoment()){
+          gisLoginFail("loginCancelledMsg");
+        }
+      });
+    } catch (e) {
+      gisLoginFail("loginFailedMsg", e && e.message ? e.message : null);
     }
-    /* on success the browser leaves for Google and returns signed in */
-  }, function(){
-    if (btn) btn.disabled = false;
-    if (msg) showMsg(msg, T("loginFailedMsg"), false);
   });
 }
 /* Logout first deletes the user's own device_bindings row — while the
@@ -4777,8 +4885,8 @@ window.addEventListener("online", function(){ if (sbUser) uploadCloud(); });
 window.addEventListener("offline", function(){ if (sbUser) setSyncStatus("offline"); });
 
 /* ---- session restore + auth state ----
-   Every session — a fresh Google login returning from OAuth, or a
-   session restored on app start — passes the device-binding check
+   Every session — a fresh Google ID-token login, or a session
+   restored on app start — passes the device-binding check
    BEFORE any cloud sync runs. Only a binding-approved session reaches
    reconcileCloud(). */
 function handleSession(session){

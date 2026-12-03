@@ -35,11 +35,17 @@ UI and test languages (Bengali / English / Hindi and combinations).
 - **Owner account:** GitHub `sscinsight-prep` / `sscinsightbengali@gmail.com`
   (Supabase sign-in offers no Google button — sign in with GitHub),
   organisation "sscinsight-prep's Org" (Free).
-- **Auth:** Google login only — "Continue with Google" button
-  (Supabase Auth, Google provider, `signInWithOAuth` provider `google`).
-  Email/password login was removed Dec 2026. The logged-in Google
-  name/email shows on the Account screen and Home strip, with Logout.
-  Guest mode works fully offline without login.
+- **Auth:** Google login only — "Continue with Google" button.
+  Login uses Google Identity Services on the same page (ID-token flow:
+  GIS popup shows the app name "MockEngine", then the ID token is
+  exchanged for a Supabase session via `signInWithIdToken` with a
+  nonce). The user never leaves the app page — no Supabase redirect,
+  no Supabase domain shown, no post-login 404. (The earlier
+  `signInWithOAuth` redirect flow was removed Dec 2026 because Google
+  showed "to continue to mhjjdqfunazqkbwkxrik.supabase.co" and login
+  ended on a GitHub Pages 404.) The logged-in Google name/email shows
+  on the Account screen and Home strip, with Logout. Guest mode works
+  fully offline without login.
 - **Device binding (one account, one device at a time):** each device
   keeps a persistent random ID in localStorage (`mockengine_device_id`).
   Table `public.device_bindings` (`device_id` PK, `user_id`, `email`,
