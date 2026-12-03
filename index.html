@@ -1638,6 +1638,50 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
 }
 .sync-row .sr-dot { width: 10px; height: 10px; min-width: 10px; border-radius: 50%; background: #A8A1BC; }
 
+/* ---- access gate: mandatory login + subscription screens ---- */
+.gate {
+  position: fixed; inset: 0; z-index: 400; overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: 30px 18px 44px;
+  background:
+    radial-gradient(ellipse 90% 300px at 85% -40px, rgba(126,34,206,.30), transparent 70%),
+    radial-gradient(ellipse at 50% 0%, rgba(91,33,182,.12), transparent 42%),
+    var(--bg);
+}
+.gate-inner { width: 100%; max-width: 420px; text-align: center; }
+.gate-brand { font-family: var(--font-en); font-size: 2rem; font-weight: 800; letter-spacing: -.5px; margin-top: 14px; }
+.gate-brand span { color: var(--accent); }
+.gate-brandsub { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+.gate-card {
+  margin-top: 26px; text-align: left;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px 20px; box-shadow: var(--shadow-card);
+}
+.gate-card h2 { font-size: 1.25rem; text-align: center; }
+.gate-card .muted { text-align: center; }
+.gate-email {
+  margin: 14px 0 4px; padding: 11px 13px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 14px; font-weight: 600; overflow-wrap: anywhere; text-align: center;
+}
+.gate-checking { margin-top: 34px; color: var(--muted); font-size: 1rem; }
+.gate-lang { margin: 22px auto 0; display: block; }
+.btn.whatsapp { background: #1FA855; border-color: #1FA855; color: #fff; font-weight: 700; text-decoration: none; }
+.btn.whatsapp:hover { background: #178f47; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+a.btn.block { display: flex; width: 100%; }
+
+/* ---- admin panel ---- */
+.admin-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.admin-row .ar-main { flex: 1 1 auto; min-width: 0; }
+.admin-row .ar-email { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.admin-row .ar-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.admin-row .btn { flex: 0 0 auto; }
+
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
     animation-duration:.01ms!important;
@@ -1649,6 +1693,52 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
 </head>
 
 <body>
+
+<!-- ============ ACCESS GATE — mandatory Google login + subscription ============
+     Covers the whole app until a signed-in user passes the server-side
+     allowlist check (is_allowed). States are switched by renderGate() in
+     the Supabase script: checking / login / denied / open (hidden). -->
+<div class="gate" id="gateScreen">
+  <div class="gate-inner">
+    <svg class="brand-logo-svg" width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="margin:0 auto"><defs><linearGradient id="meGradGate" x1="0" y1="0" x2="48" y2="48"><stop offset="0" stop-color="#C084FC"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#meGradGate)"/><path d="M24 13.5C21.2 11.2 17.4 10.4 12.5 11.3v22.4c4.9-.9 8.7-.1 11.5 2.2 2.8-2.3 6.6-3.1 11.5-2.2V11.3c-4.9-.9-8.7-.1-11.5 2.2z" fill="#fff" opacity=".96"/><path d="M24 13.5v22.4" stroke="#7C3AED" stroke-width="1.6"/><circle cx="35.5" cy="34.5" r="8" fill="#FBBF24" stroke="#100D20" stroke-width="2"/><path d="m32.2 34.6 2.3 2.3 4.4-4.6" stroke="#251300" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    <div class="gate-brand">Mock<span>Engine</span></div>
+    <div class="gate-brandsub">by SSC Insight Bengali</div>
+
+    <div class="gate-checking" id="gateChecking" data-i18n="gateChecking">লগইন যাচাই হচ্ছে… একটু অপেক্ষা করো।</div>
+
+    <div class="gate-card" id="gateLogin" style="display:none">
+      <h2 data-i18n="gateLoginTitle">লগইন করা বাধ্যতামূলক</h2>
+      <p class="muted" data-i18n="gateLoginSub">MockEngine ব্যবহার করতে হলে Google অ্যাকাউন্ট দিয়ে লগইন করতেই হবে — লগইন ছাড়া অ্যাপে ঢোকার কোনো উপায় নেই।</p>
+      <div class="msg" id="gateMsg"></div>
+      <button class="btn google-btn block" id="btnGateLogin" style="margin-top:14px">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        <span data-i18n="googleLoginBtn">Google দিয়ে লগইন করো</span>
+      </button>
+      <div id="gisGateFallback" style="display:none;margin-top:14px;justify-content:center"></div>
+      <button class="btn block" id="btnGateRetry" style="display:none;margin-top:10px" data-i18n="gateRetryBtn">আবার যাচাই করো</button>
+    </div>
+
+    <div class="gate-card" id="gateDenied" style="display:none">
+      <h2 data-i18n="gateDeniedTitle">সাবস্ক্রিপশন লাগবে</h2>
+      <p class="muted" data-i18n="gateDeniedSub">এই Gmail দিয়ে MockEngine ব্যবহারের অনুমতি এখনো চালু হয়নি। অ্যাপটা ব্যবহার করতে সাবস্ক্রিপশন নিতে হবে — নিচের WhatsApp বোতামে ট্যাপ করলেই আমাদের সঙ্গে কথা শুরু হবে, পেমেন্ট হলেই এই Gmail-এ অ্যাক্সেস চালু করে দেওয়া হবে।</p>
+      <div class="gate-email" id="gateDeniedEmail"></div>
+      <a class="btn whatsapp block" id="btnGateWhatsApp" href="https://wa.me/917980143221" target="_blank" rel="noopener" style="margin-top:14px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.4 15.2L2 22l4.9-1.6A10 10 0 1 0 12.04 2zm0 18.1a8.1 8.1 0 0 1-4.1-1.1l-.3-.2-3 .9 1-2.9-.2-.3a8.1 8.1 0 1 1 6.6 3.6zm4.4-6c-.1-.2-.5-.4-1-.6l-1.2-.6c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.5-.6c.1-.2.2-.3.3-.5v-.5L8.9 7.6c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.1-.2-.2-.3z"/></svg>
+        <span data-i18n="gateWhatsAppBtn">WhatsApp-এ সাবস্ক্রিপশন নাও</span>
+      </a>
+      <button class="btn block" id="btnGateLogout" style="margin-top:10px" data-i18n="gateLogoutBtn">লগ আউট — অন্য Gmail দিয়ে চেষ্টা করো</button>
+    </div>
+
+    <select class="ui-lang-sel gate-lang" id="gateLangSel" aria-label="App language / অ্যাপের ভাষা / ऐप की भाषा">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="en_bn">EN + বাংলা</option>
+      <option value="en_hi">EN + हिन्दी</option>
+    </select>
+  </div>
+</div>
+
 <div class="app">
 
 <header class="topbar" id="appTopbar">
@@ -1698,7 +1788,7 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
       </div>
       <div class="as-main">
         <div class="as-title" id="asTitle">ডেটা ক্লাউডে সেভ করো</div>
-        <div class="as-sub" id="asSub">Guest mode — ডেটা শুধু এই ডিভাইসে</div>
+        <div class="as-sub" id="asSub">লগইন করা নেই</div>
       </div>
       <button class="as-btn" id="asBtn">Google দিয়ে লগইন</button>
     </div>
@@ -2298,7 +2388,6 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
           <span data-i18n="googleLoginBtn">Google দিয়ে লগইন করো</span>
         </button>
         <div id="gisFallback" style="display:none;margin-top:14px;justify-content:center"></div>
-        <p class="muted" style="margin:12px 0 0" data-i18n="guestNote">লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।</p>
       </div>
     </div>
     <div id="authLoggedIn" style="display:none">
@@ -2319,6 +2408,16 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
         <button class="btn primary block" id="btnSyncNow" data-i18n="syncNowBtn">এখনই সিঙ্ক করো</button>
         <button class="btn danger block" id="btnLogout" data-i18n="logoutBtn" style="margin-top:10px">লগ আউট</button>
       </div>
+    </div>
+    <div class="card" id="adminPanel" style="display:none;margin-top:14px">
+      <h2 style="font-size:1.3rem" data-i18n="adminTitle">Admin Panel</h2>
+      <p class="muted" data-i18n="adminSub">শুধু এখানে যোগ করা Gmail দিয়েই MockEngine-এ লগইন করে অ্যাপ ব্যবহার করা যাবে। নতুন ছাত্রের সাবস্ক্রিপশন পেমেন্ট হয়ে গেলে তার Gmail-টা এখানে যোগ করে দাও।</p>
+      <p style="margin:10px 0 0"><b id="adminCountLine"></b></p>
+      <label class="f" for="adminNewEmail" data-i18n="adminEmailL">নতুন Gmail যোগ করো</label>
+      <input type="email" id="adminNewEmail" placeholder="name@gmail.com" autocomplete="off" />
+      <div class="msg" id="adminMsg"></div>
+      <button class="btn primary block" id="btnAdminAdd" data-i18n="adminAddBtn">এই Gmail-কে অ্যাক্সেস দাও</button>
+      <div id="adminList" style="margin-top:8px"></div>
     </div>
     <div class="card" style="margin-top:14px">
       <h2 style="font-size:1.3rem" data-i18n="driveTitle">Google Drive ব্যাকআপ</h2>
@@ -2440,6 +2539,19 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
   </div>
 </div>
 
+<!-- admin remove-access confirm modal -->
+<div class="modal" id="adminRemoveModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h3 style="font-size:1.2rem" data-i18n="adminRemoveTitle">এই Gmail-এর অ্যাক্সেস সরিয়ে দেবে?</h3>
+    <p class="muted" id="adminRemoveInfo" style="overflow-wrap:anywhere"></p>
+    <p class="muted" data-i18n="adminRemoveWarn">সরিয়ে দিলে এই Gmail দিয়ে আর MockEngine-এ ঢোকা যাবে না।</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn danger" id="btnConfirmAdminRemove" style="flex:1" data-i18n="adminRemoveYes">হ্যাঁ, সরিয়ে দাও</button>
+      <button class="btn" id="btnCancelAdminRemove" data-i18n="cancel">বাতিল</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -2466,7 +2578,7 @@ function saveData(){
     localStorage.setItem("bookToMockTestApp_v1_savedAt", String(Date.now()));
   }catch(e){ /* storage full or unavailable — app keeps working for this session */ }
   /* cloud sync hook (defined by the Supabase script at the end of the page;
-     a no-op in guest mode or before that script has loaded) */
+     a no-op while logged out or before that script has loaded) */
   if (typeof scheduleCloudSync === "function") scheduleCloudSync();
 }
 function loadData(){
@@ -4448,8 +4560,11 @@ renderLibrary();
 
 <script>
 /* ================= SUPABASE — GOOGLE LOGIN + CLOUD SYNC + DEVICE BINDING =================
-   Guest mode (not logged in): the app works exactly as before, data only
-   in localStorage. Logged in (Google Identity Services ID token,
+   Login is MANDATORY: a full-screen gate covers the app until a Google
+   login passes the server-side subscription allowlist (is_allowed RPC).
+   Users not on the list see only a subscription screen (WhatsApp contact)
+   and never reach claim_device, so an unregistered attempt never binds
+   their device. Logged in and allowed (Google Identity Services ID token,
    exchanged via Supabase signInWithIdToken — no redirect): the whole app
    state — the same JSON that saveData() writes to localStorage — is
    mirrored to the Supabase user_data table, one row per user (user_id =
@@ -4519,7 +4634,7 @@ var I18N_AUTH = {
   accountTitle:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
   accountSub:{bn:"Google দিয়ে লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। একটা Google অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে।",en:"Log in with Google and all your tests, scores and Revision Bank stay saved in the cloud — change your phone and nothing is lost. One Google account works on one device at a time.",hi:"Google से लॉग इन करने पर तुम्हारे सारे टेस्ट, स्कोर और Revision Bank क्लाउड में सेव रहेंगे — फ़ोन बदलने पर भी कुछ नहीं खोएगा। एक Google खाता एक समय में एक ही डिवाइस पर चलेगा।"},
   googleLoginBtn:{bn:"Google দিয়ে লগইন করো",en:"Continue with Google",hi:"Google से लॉग इन करो"},
-  loginNeedsNet:{bn:"লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো। ততক্ষণ Guest mode-এ অ্যাপ পুরোপুরি চলবে।",en:"Login needs internet — try again when you are back online. The app keeps working fully in Guest mode meanwhile.",hi:"लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो। तब तक ऐप Guest mode में पूरी तरह चलेगा।"},
+  loginNeedsNet:{bn:"লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো।",en:"Login needs internet — try again when you are back online.",hi:"लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो।"},
   loginFailedMsg:{bn:"লগইন শুরু করা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করো।",en:"Couldn't start the login — check your internet and try again.",hi:"लॉग इन शुरू नहीं हो पाया — इंटरनेट देखकर फिर कोशिश करो।"},
   loginPopupBlockedMsg:{bn:"Google সাইন-ইন উইন্ডোটা খুলল না — হয়তো তোমার ব্রাউজার পপআপ আটকেছে। নিচে আসা Google বোতামে ট্যাপ করো, অথবা ব্রাউজারের সেটিংসে এই সাইটের জন্য পপআপ Allow করে আবার চেষ্টা করো।",en:"The Google sign-in window didn't open — your browser may have blocked the popup. Tap the Google button that appeared below, or allow popups for this site in your browser settings and try again.",hi:"Google साइन-इन विंडो नहीं खुली — हो सकता है तुम्हारे ब्राउज़र ने पॉपअप रोक दिया हो। नीचे आए Google बटन पर टैप करो, या ब्राउज़र सेटिंग्स में इस साइट के लिए पॉपअप Allow करके फिर कोशिश करो।"},
   loginCancelledMsg:{bn:"তুমি Google সাইন-ইন বন্ধ করে দিয়েছ, তাই লগইন হয়নি। লগইন করতে চাইলে আবার বোতামে ট্যাপ করো।",en:"You closed the Google sign-in, so the login didn't happen. Tap the button again whenever you're ready to log in.",hi:"तुमने Google साइन-इन बंद कर दिया, इसलिए लॉग इन नहीं हुआ। लॉग इन करना हो तो फिर से बटन पर टैप करो।"},
@@ -4535,7 +4650,32 @@ var I18N_AUTH = {
   syncNowBtn:{bn:"এখনই সিঙ্ক করো",en:"Sync now",hi:"अभी सिंक करो"},
   syncRetryBtn:{bn:"আবার চেষ্টা করো",en:"Retry sync",hi:"फिर से कोशिश करो"},
   syncErrorLine:{bn:"সিঙ্ক হয়নি — সার্ভারের উত্তর: {err}",en:"Couldn't sync — server said: {err}",hi:"सिंक नहीं हुआ — सर्वर का जवाब: {err}"},
-  guestNote:{bn:"লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।",en:"The app also works fully without logging in — then your data stays only on this device (Guest mode).",hi:"लॉग इन किए बिना भी ऐप पूरी तरह चलेगा — तब डेटा सिर्फ़ इस डिवाइस पर रहेगा (Guest mode)।"},
+  gateChecking:{bn:"লগইন যাচাই হচ্ছে… একটু অপেক্ষা করো।",en:"Checking your login… please wait a moment.",hi:"लॉग इन जाँच हो रहा है… एक पल रुको।"},
+  gateLoginTitle:{bn:"লগইন করা বাধ্যতামূলক",en:"Login is required",hi:"लॉग इन करना ज़रूरी है"},
+  gateLoginSub:{bn:"MockEngine ব্যবহার করতে হলে Google অ্যাকাউন্ট দিয়ে লগইন করতেই হবে — লগইন ছাড়া অ্যাপে ঢোকার কোনো উপায় নেই।",en:"You must log in with a Google account to use MockEngine — there is no way into the app without logging in.",hi:"MockEngine इस्तेमाल करने के लिए Google खाते से लॉग इन करना ही होगा — लॉग इन किए बिना ऐप में जाने का कोई तरीका नहीं है।"},
+  gateRetryBtn:{bn:"আবার যাচাই করো",en:"Check again",hi:"फिर से जाँच करो"},
+  gateVerifyFail:{bn:"তোমার অ্যাক্সেস যাচাই করা গেল না — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।",en:"Your access couldn't be verified — check your internet connection and try again.",hi:"तुम्हारी पहुँच की जाँच नहीं हो पाई — इंटरनेट कनेक्शन देखकर फिर कोशिश करो।"},
+  gateDeniedTitle:{bn:"সাবস্ক্রিপশন লাগবে",en:"Subscription needed",hi:"सब्सक्रिप्शन चाहिए"},
+  gateDeniedSub:{bn:"এই Gmail দিয়ে MockEngine ব্যবহারের অনুমতি এখনো চালু হয়নি। অ্যাপটা ব্যবহার করতে সাবস্ক্রিপশন নিতে হবে — নিচের WhatsApp বোতামে ট্যাপ করলেই আমাদের সঙ্গে কথা শুরু হবে, পেমেন্ট হলেই এই Gmail-এ অ্যাক্সেস চালু করে দেওয়া হবে।",en:"This Gmail doesn't have access to MockEngine yet. To use the app you need a subscription — tap the WhatsApp button below to talk to us, and once payment is done, access will be switched on for this Gmail.",hi:"इस Gmail को अभी MockEngine की पहुँच नहीं मिली है। ऐप इस्तेमाल करने के लिए सब्सक्रिप्शन लेना होगा — नीचे WhatsApp बटन पर टैप करते ही हमसे बात शुरू होगी, और पेमेंट होते ही इस Gmail पर पहुँच चालू कर दी जाएगी।"},
+  gateDeniedEmailLine:{bn:"তুমি লগইন করেছ: {email}",en:"You are logged in as: {email}",hi:"तुम लॉग इन हो: {email}"},
+  gateWhatsAppBtn:{bn:"WhatsApp-এ সাবস্ক্রিপশন নাও",en:"Get a subscription on WhatsApp",hi:"WhatsApp पर सब्सक्रिप्शन लो"},
+  gateLogoutBtn:{bn:"লগ আউট — অন্য Gmail দিয়ে চেষ্টা করো",en:"Log out — try another Gmail",hi:"लॉग आउट — दूसरे Gmail से कोशिश करो"},
+  adminTitle:{bn:"Admin Panel",en:"Admin Panel",hi:"Admin Panel"},
+  adminSub:{bn:"শুধু এখানে যোগ করা Gmail দিয়েই MockEngine-এ লগইন করে অ্যাপ ব্যবহার করা যাবে। নতুন ছাত্রের সাবস্ক্রিপশন পেমেন্ট হয়ে গেলে তার Gmail-টা এখানে যোগ করে দাও।",en:"Only Gmails added here can log in to MockEngine and use the app. When a new student's subscription payment is done, add their Gmail here.",hi:"सिर्फ़ यहाँ जोड़े गए Gmail से ही MockEngine में लॉग इन करके ऐप इस्तेमाल होगा। नए छात्र का सब्सक्रिप्शन पेमेंट हो जाए तो उसका Gmail यहाँ जोड़ दो।"},
+  adminCountLine:{bn:"মোট অনুমোদিত ব্যবহারকারী: {n}",en:"Total allowed users: {n}",hi:"कुल अनुमति प्राप्त उपयोगकर्ता: {n}"},
+  adminEmailL:{bn:"নতুন Gmail যোগ করো",en:"Add a new Gmail",hi:"नया Gmail जोड़ो"},
+  adminAddBtn:{bn:"এই Gmail-কে অ্যাক্সেস দাও",en:"Give this Gmail access",hi:"इस Gmail को पहुँच दो"},
+  adminInvalidEmail:{bn:"ঠিকঠাক একটা Gmail ঠিকানা লেখো — যেমন name@gmail.com।",en:"Please type a proper email address — like name@gmail.com.",hi:"सही ईमेल पता लिखो — जैसे name@gmail.com।"},
+  adminAddedOk:{bn:"{email} — এই Gmail-কে অ্যাক্সেস দেওয়া হয়েছে।",en:"{email} — this Gmail now has access.",hi:"{email} — इस Gmail को पहुँच दे दी गई है।"},
+  adminRemovedOk:{bn:"{email} — এই Gmail-এর অ্যাক্সেস সরিয়ে দেওয়া হয়েছে।",en:"{email} — this Gmail's access has been removed.",hi:"{email} — इस Gmail की पहुँच हटा दी गई है।"},
+  adminNotAdmin:{bn:"সার্ভার বলছে তুমি অ্যাডমিন নও, তাই এই কাজটা করা যাবে না।",en:"The server says you are not an admin, so this can't be done.",hi:"सर्वर कह रहा है कि तुम एडमिन नहीं हो, इसलिए यह काम नहीं होगा।"},
+  adminRpcError:{bn:"কাজটা করা গেল না — সার্ভারের উত্তর: {err}",en:"Couldn't do that — server said: {err}",hi:"यह काम नहीं हो पाया — सर्वर का जवाब: {err}"},
+  adminEmpty:{bn:"এখনো কোনো Gmail যোগ করা হয়নি।",en:"No Gmail has been added yet.",hi:"अभी तक कोई Gmail नहीं जोड़ा गया है।"},
+  adminAddedOn:{bn:"যোগ হয়েছে: {date}",en:"Added: {date}",hi:"जोड़ा गया: {date}"},
+  adminRemoveBtn:{bn:"সরাও",en:"Remove",hi:"हटाओ"},
+  adminRemoveTitle:{bn:"এই Gmail-এর অ্যাক্সেস সরিয়ে দেবে?",en:"Remove this Gmail's access?",hi:"इस Gmail की पहुँच हटाओगे?"},
+  adminRemoveWarn:{bn:"সরিয়ে দিলে এই Gmail দিয়ে আর MockEngine-এ ঢোকা যাবে না।",en:"Once removed, this Gmail can no longer get into MockEngine.",hi:"हटाने के बाद इस Gmail से MockEngine में नहीं जाया जा सकेगा।"},
+  adminRemoveYes:{bn:"হ্যাঁ, সরিয়ে দাও",en:"Yes, remove it",hi:"हाँ, हटा दो"},
   syncExplain:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।",en:"All your tests, scores and Revision Bank sync to the cloud automatically — after every save. You only ever see your own data.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank अपने आप क्लाउड में सिंक होते हैं — हर सेव के बाद। तुम सिर्फ़ अपना ही डेटा देखोगे।"},
   accountBtn:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
   stripLoginTitle:{bn:"ডেটা ক্লাউডে সেভ করো",en:"Save your data in the cloud",hi:"डेटा क्लाउड में सेव करो"},
@@ -4545,7 +4685,7 @@ for (var _ak in I18N_AUTH) I18N[_ak] = I18N_AUTH[_ak];
 
 /* ---- sync status UI (Home strip + Account view) ---- */
 function syncStatusText(){
-  if (!sbUser) return L3("Guest mode — ডেটা শুধু এই ডিভাইসে", "Guest mode — data on this device only", "Guest mode — डेटा सिर्फ़ इस डिवाइस पर");
+  if (!sbUser) return L3("লগইন করা নেই", "Not logged in", "लॉग इन नहीं हो");
   if (syncStatus === "syncing") return L3("সিঙ্ক হচ্ছে…", "Syncing…", "सिंक हो रहा है…");
   if (syncStatus === "synced") return L3("সিঙ্ক হয়েছে ✓", "Synced ✓", "सिंक हो गया ✓");
   if (syncStatus === "offline") return L3("অফলাইন — পরে সিঙ্ক হবে", "Offline — will sync later", "ऑफ़लाइन — बाद में सिंक होगा");
@@ -4612,7 +4752,7 @@ function renderAccountUI(){
     }
   }
 }
-function openAccount(){ renderAccountUI(); show("view-account"); }
+function openAccount(){ renderAccountUI(); refreshAdminPanel(); show("view-account"); }
 
 /* ---- sync engine ---- */
 function getLocalSavedAt(){
@@ -4775,8 +4915,12 @@ function showBlockMessage(){
   lastBlockKey = key;
   lastBlockEmail = email;
   openAccount();
+  var text = blockMessageText(key, email);
   var msg = $("authMsg");
-  if (msg){ msg.style.whiteSpace = "pre-line"; showMsg(msg, blockMessageText(key, email), false); }
+  if (msg){ msg.style.whiteSpace = "pre-line"; showMsg(msg, text, false); }
+  /* the gate's login screen is what a signed-out user actually sees */
+  var gm = $("gateMsg");
+  if (gm){ gm.style.whiteSpace = "pre-line"; showMsg(gm, text, false); }
 }
 function enforceDeviceBinding(){
   if (!sbClient || !sbUser) return Promise.resolve(false);
@@ -4838,6 +4982,219 @@ function enforceDeviceBinding(){
   return deviceCheckPromise;
 }
 
+/* ---- access gate: subscription allowlist ----
+   After every Google login (and on every restored session) the app asks
+   the server who may use MockEngine: supabase.rpc('is_allowed') with no
+   arguments (the function reads the caller's JWT email). Only an allowed
+   user proceeds to the device-binding claim and cloud sync — an
+   unregistered Gmail is NEVER device-claimed, so it cannot block a Gmail
+   that is granted access later. A denied user sees only the subscription
+   screen: their Gmail, a WhatsApp button to buy a subscription, and a
+   logout button. An RPC/network failure lands back on the login screen
+   with the reason shown and a Retry button (the session is kept, so
+   Retry just re-runs the check — no fresh Google sign-in needed). */
+var accessState = "checking"; /* checking | login | denied | open */
+var accessCheckedFor = null;  /* user id that passed is_allowed this session */
+var accessDeniedFor = null;   /* user id currently held on the subscription screen */
+var accessCheckPromise = null;
+function renderGate(){
+  var g = $("gateScreen"); if (!g) return;
+  if (accessState === "open"){ g.style.display = "none"; return; }
+  g.style.display = "";
+  var chk = $("gateChecking"), log = $("gateLogin"), den = $("gateDenied");
+  if (chk) chk.style.display = accessState === "checking" ? "" : "none";
+  if (log) log.style.display = accessState === "login" ? "" : "none";
+  if (den) den.style.display = accessState === "denied" ? "" : "none";
+  if (accessState === "denied" && sbUser){
+    var em = $("gateDeniedEmail");
+    if (em) em.textContent = T("gateDeniedEmailLine", { email: sbUser.email || "" });
+    var wa = $("btnGateWhatsApp");
+    if (wa) wa.href = "https://wa.me/917980143221?text=" + encodeURIComponent("আমি MockEngine অ্যাপের সাবস্ক্রিপশন নিতে চাই। আমার Gmail: " + (sbUser.email || ""));
+  }
+  var rt = $("btnGateRetry");
+  if (rt) rt.style.display = (accessState === "login" && sbUser) ? "" : "none";
+  var gl = $("gateLangSel");
+  if (gl && gl.value !== uiLang) gl.value = uiLang;
+}
+function gateVerifyFailed(detail){
+  accessDeniedFor = null;
+  accessState = "login";
+  renderGate();
+  var m = $("gateMsg");
+  if (m){
+    var text = T("gateVerifyFail");
+    if (detail) text += " (" + detail + ")";
+    showMsg(m, text, false);
+  }
+  return false;
+}
+function checkAccess(){
+  if (!sbClient || !sbUser) return Promise.resolve(false);
+  if (accessCheckedFor === sbUser.id) return Promise.resolve(true);
+  if (accessCheckPromise) return accessCheckPromise;
+  var uidAtCheck = sbUser.id;
+  if (accessDeniedFor !== uidAtCheck){ accessState = "checking"; renderGate(); }
+  var p = sbClient.rpc("is_allowed").then(function(res){
+    if (!sbUser || sbUser.id !== uidAtCheck) return false;
+    if (res && res.error) return gateVerifyFailed(res.error.message || res.error.code || "");
+    if (res && res.data === true){
+      accessCheckedFor = uidAtCheck;
+      accessDeniedFor = null;
+      accessState = "open";
+      renderGate();
+      return true;
+    }
+    accessDeniedFor = uidAtCheck;
+    accessState = "denied";
+    renderGate();
+    return false;
+  }, function(err){
+    if (!sbUser || sbUser.id !== uidAtCheck) return false;
+    return gateVerifyFailed(err && err.message ? err.message : "");
+  });
+  accessCheckPromise = p.then(function(ok){ accessCheckPromise = null; return ok; },
+                               function(){ accessCheckPromise = null; return false; });
+  return accessCheckPromise;
+}
+/* The one path into the app: allowlist first, then (exactly as before)
+   the device-binding claim, then cloud sync. Admin panel visibility is
+   refreshed alongside for allowed users. */
+function proceedAfterLogin(uidNow){
+  checkAccess().then(function(allowed){
+    if (!allowed || !sbUser || sbUser.id !== uidNow) return;
+    enforceDeviceBinding().then(function(ok){
+      if (ok && sbUser && sbUser.id === uidNow) reconcileCloud();
+    });
+    refreshAdminPanel();
+  });
+}
+
+/* ---- admin panel (Account view, admins only) ----
+   Visibility comes from the server: is_admin() reads the caller's JWT
+   email against the admins table. The list comes from list_allowed();
+   add/remove go through add_allowed()/remove_allowed(), which return
+   'ok' or 'not_admin'. Every RPC error is shown, never swallowed. */
+var adminIsAdmin = false;
+var adminListCache = [];
+var adminRemoveTarget = "";
+function adminErrorText(err){
+  var detail = "";
+  if (err){
+    detail = err.message || "";
+    if (err.code && detail.indexOf(err.code) < 0) detail = detail ? detail + " [" + err.code + "]" : err.code;
+  }
+  if (/not_admin/i.test(detail)) return T("adminNotAdmin");
+  return T("adminRpcError", { err: detail || "?" });
+}
+function refreshAdminPanel(){
+  var panel = $("adminPanel");
+  if (!sbClient || !sbUser || accessCheckedFor !== sbUser.id){
+    adminIsAdmin = false;
+    if (panel) panel.style.display = "none";
+    return;
+  }
+  sbClient.rpc("is_admin").then(function(res){
+    adminIsAdmin = !!(res && !res.error && res.data === true);
+    var p = $("adminPanel");
+    if (p) p.style.display = adminIsAdmin ? "" : "none";
+    if (adminIsAdmin) loadAdminList();
+  }, function(){
+    adminIsAdmin = false;
+    var p = $("adminPanel");
+    if (p) p.style.display = "none";
+  });
+}
+function loadAdminList(){
+  if (!sbClient) return;
+  sbClient.rpc("list_allowed").then(function(res){
+    var msg = $("adminMsg");
+    if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
+    adminListCache = (res && Array.isArray(res.data)) ? res.data : [];
+    renderAdminList();
+  }, function(err){
+    var msg = $("adminMsg");
+    if (msg) showMsg(msg, adminErrorText(err), false);
+  });
+}
+function renderAdminList(){
+  var cnt = $("adminCountLine");
+  if (cnt) cnt.textContent = T("adminCountLine", { n: adminListCache.length });
+  var listEl = $("adminList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  if (!adminListCache.length){
+    var empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = T("adminEmpty");
+    listEl.appendChild(empty);
+    return;
+  }
+  adminListCache.forEach(function(row){
+    if (!row) return;
+    var d = document.createElement("div");
+    d.className = "admin-row";
+    var main = document.createElement("div");
+    main.className = "ar-main";
+    var em = document.createElement("div");
+    em.className = "ar-email";
+    em.textContent = row.email || "";
+    var meta = document.createElement("div");
+    meta.className = "ar-meta";
+    var parts = [];
+    if (row.created_at){
+      var dt = new Date(row.created_at);
+      if (!isNaN(dt.getTime())) parts.push(T("adminAddedOn", { date: dt.toLocaleDateString() }));
+    }
+    if (row.note) parts.push(String(row.note));
+    meta.textContent = parts.join(" · ");
+    main.appendChild(em);
+    main.appendChild(meta);
+    var btn = document.createElement("button");
+    btn.className = "btn danger small";
+    btn.textContent = T("adminRemoveBtn");
+    btn.addEventListener("click", function(){
+      adminRemoveTarget = row.email || "";
+      var info = $("adminRemoveInfo");
+      if (info) info.textContent = adminRemoveTarget;
+      var modal = $("adminRemoveModal");
+      if (modal) modal.classList.add("open");
+    });
+    d.appendChild(main);
+    d.appendChild(btn);
+    listEl.appendChild(d);
+  });
+}
+function adminAdd(){
+  var inp = $("adminNewEmail"), msg = $("adminMsg");
+  var email = inp ? String(inp.value || "").trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){
+    if (msg) showMsg(msg, T("adminInvalidEmail"), false);
+    return;
+  }
+  if (!sbClient) return;
+  sbClient.rpc("add_allowed", { p_new_email: email }).then(function(res){
+    if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
+    if (res && res.data === "not_admin"){ if (msg) showMsg(msg, T("adminNotAdmin"), false); return; }
+    if (msg) showMsg(msg, T("adminAddedOk", { email: email }), true);
+    if (inp) inp.value = "";
+    loadAdminList();
+  }, function(err){ if (msg) showMsg(msg, adminErrorText(err), false); });
+}
+function adminDoRemove(){
+  var modal = $("adminRemoveModal");
+  if (modal) modal.classList.remove("open");
+  var email = adminRemoveTarget;
+  adminRemoveTarget = "";
+  if (!email || !sbClient) return;
+  var msg = $("adminMsg");
+  sbClient.rpc("remove_allowed", { p_email: email }).then(function(res){
+    if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
+    if (res && res.data === "not_admin"){ if (msg) showMsg(msg, T("adminNotAdmin"), false); return; }
+    if (msg) showMsg(msg, T("adminRemovedOk", { email: email }), true);
+    loadAdminList();
+  }, function(err){ if (msg) showMsg(msg, adminErrorText(err), false); });
+}
+
 /* ---- Google login — Google Identity Services ID-token flow ----
    No page redirect and no Supabase OAuth hop: GIS (the same
    accounts.google.com/gsi/client script the Drive backup uses) opens
@@ -4870,14 +5227,21 @@ function gisSha256Hex(text){
     return hex;
   }, function(){ return null; });
 }
+/* Which login UI is driving GIS right now — the mandatory-login gate
+   screen or the Account view. Messages and the fallback Google button
+   land in the active context's elements. */
+var gisCtx = { msg: "authMsg", fb: "gisFallback" };
+function gisMsgEl(){ return $(gisCtx.msg); }
 function gisSetLoginBusy(busy){
   gisLoginBusy = busy;
   var btn = $("btnGoogleLogin");
   if (btn) btn.disabled = busy;
+  var gbtn = $("btnGateLogin");
+  if (gbtn) gbtn.disabled = busy;
 }
 function gisLoginFail(msgKey, detail){
   gisSetLoginBusy(false);
-  var msg = $("authMsg");
+  var msg = gisMsgEl();
   if (msg){
     var text = T(msgKey);
     if (detail) text += " (" + detail + ")";
@@ -4903,7 +5267,7 @@ function gisShowFallbackButton(){
      back to Google's own rendered button, which opens the account
      chooser as a real popup when tapped. Same initialize() config and
      callback, so the credential lands in handleGoogleCredential(). */
-  var wrap = $("gisFallback");
+  var wrap = $(gisCtx.fb);
   if (!wrap) return;
   wrap.innerHTML = "";
   wrap.style.display = "flex";
@@ -4911,8 +5275,9 @@ function gisShowFallbackButton(){
     google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", text: "continue_with", width: 280 });
   } catch (e) {}
 }
-function doGoogleLogin(){
-  var msg = $("authMsg");
+function doGoogleLogin(source){
+  gisCtx = (source === "gate") ? { msg: "gateMsg", fb: "gisGateFallback" } : { msg: "authMsg", fb: "gisFallback" };
+  var msg = gisMsgEl();
   if (!sbClient || !navigator.onLine){
     if (msg) showMsg(msg, T("loginNeedsNet"), false);
     return;
@@ -4923,15 +5288,17 @@ function doGoogleLogin(){
     var tries = 0;
     var iv = setInterval(function(){
       tries++;
-      if (window.google && google.accounts && google.accounts.id){ clearInterval(iv); doGoogleLogin(); }
+      if (window.google && google.accounts && google.accounts.id){ clearInterval(iv); doGoogleLogin(source); }
       else if (tries >= 20){ clearInterval(iv); if (msg) showMsg(msg, T("gisLoadFailMsg"), false); }
     }, 300);
     return;
   }
   lastBlockKey = null;
   if (msg) clearMsg(msg);
-  var fb = $("gisFallback");
-  if (fb){ fb.style.display = "none"; fb.innerHTML = ""; }
+  ["gisFallback", "gisGateFallback"].forEach(function(id){
+    var fb = $(id);
+    if (fb){ fb.style.display = "none"; fb.innerHTML = ""; }
+  });
   gisSetLoginBusy(true);
   gisLoginNonce = gisRandomNonce();
   gisSha256Hex(gisLoginNonce).then(function(hashedNonce){
@@ -4945,7 +5312,10 @@ function doGoogleLogin(){
       };
       if (hashedNonce) cfg.nonce = hashedNonce;
       google.accounts.id.initialize(cfg);
-      google.accounts.id.prompt(function(notification){
+      /* GIS One Tap display method — Google's API, not window.prompt;
+         held in a variable so the two are never confused. */
+      var gisPrompt = google.accounts.id.prompt;
+      gisPrompt.call(google.accounts.id, function(notification){
         if (!notification) return;
         if (typeof notification.isNotDisplayed === "function" && notification.isNotDisplayed()){
           gisSetLoginBusy(false);
@@ -4973,8 +5343,10 @@ function doLogout(){
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
   var finish = function(){
     sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null; lastSyncError = null;
+    accessCheckedFor = null; accessDeniedFor = null; accessState = "login"; adminIsAdmin = false;
+    var ap = $("adminPanel"); if (ap) ap.style.display = "none";
     forgetBoundEmail();
-    setSyncStatus("guest"); renderAccountUI();
+    setSyncStatus("guest"); renderAccountUI(); renderGate();
   };
   var uidOut = sbUser ? sbUser.id : null;
   var unbind = uidOut
@@ -4995,8 +5367,18 @@ $("asBtn").addEventListener("click", function(){
   openAccount();
 });
 $("btnAccountBack").addEventListener("click", function(){ goHome(); });
-$("btnGoogleLogin").addEventListener("click", doGoogleLogin);
+$("btnGoogleLogin").addEventListener("click", function(){ doGoogleLogin("account"); });
 $("btnLogout").addEventListener("click", doLogout);
+/* gate screen wiring */
+$("btnGateLogin").addEventListener("click", function(){ doGoogleLogin("gate"); });
+$("btnGateLogout").addEventListener("click", doLogout);
+$("btnGateRetry").addEventListener("click", function(){ if (sbUser) proceedAfterLogin(sbUser.id); });
+$("gateLangSel").addEventListener("change", function(){ setUiLang($("gateLangSel").value); });
+/* admin panel wiring */
+$("btnAdminAdd").addEventListener("click", adminAdd);
+$("adminNewEmail").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); adminAdd(); } });
+$("btnConfirmAdminRemove").addEventListener("click", adminDoRemove);
+$("btnCancelAdminRemove").addEventListener("click", function(){ adminRemoveTarget = ""; $("adminRemoveModal").classList.remove("open"); });
 $("btnSyncNow").addEventListener("click", function(){
   if (!navigator.onLine){ setSyncStatus("offline"); return; }
   uploadCloud();
@@ -5005,29 +5387,37 @@ var hav = document.querySelector(".header-actions .avatar");
 if (hav){ hav.style.cursor = "pointer"; hav.setAttribute("role", "button"); hav.setAttribute("aria-label", "Account"); hav.addEventListener("click", openAccount); }
 $("uiLangSel").addEventListener("change", function(){
   renderAccountUI();
-  if (lastBlockKey && !sbUser){ var m = $("authMsg"); if (m){ m.style.whiteSpace = "pre-line"; showMsg(m, blockMessageText(lastBlockKey, lastBlockEmail), false); } }
+  renderGate();
+  if (adminIsAdmin) renderAdminList();
+  if (lastBlockKey && !sbUser){
+    var text = blockMessageText(lastBlockKey, lastBlockEmail);
+    var m = $("authMsg"); if (m){ m.style.whiteSpace = "pre-line"; showMsg(m, text, false); }
+    var gm = $("gateMsg"); if (gm){ gm.style.whiteSpace = "pre-line"; showMsg(gm, text, false); }
+  }
 });
 window.addEventListener("online", function(){ if (sbUser) uploadCloud(); });
 window.addEventListener("offline", function(){ if (sbUser) setSyncStatus("offline"); });
 
 /* ---- session restore + auth state ----
    Every session — a fresh Google ID-token login, or a session
-   restored on app start — passes the device-binding check
-   BEFORE any cloud sync runs. Only a binding-approved session reaches
-   reconcileCloud(). */
+   restored on app start — passes the subscription allowlist check
+   (is_allowed) FIRST, then the device-binding check, and only then
+   cloud sync. No session at all → the mandatory login gate. */
 function handleSession(session){
   if (session && session.user){
     sbUser = session.user;
     renderAccountUI();
-    var uidNow = session.user.id;
-    enforceDeviceBinding().then(function(ok){
-      if (ok && sbUser && sbUser.id === uidNow) reconcileCloud();
-    });
+    if (accessCheckedFor !== session.user.id && accessDeniedFor !== session.user.id) accessState = "checking";
+    renderGate();
+    proceedAfterLogin(session.user.id);
   } else {
     sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null;
+    accessCheckedFor = null; accessDeniedFor = null; accessState = "login"; adminIsAdmin = false;
+    var ap = $("adminPanel"); if (ap) ap.style.display = "none";
     if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
     setSyncStatus("guest");
     renderAccountUI();
+    renderGate();
   }
 }
 if (sbClient){
@@ -5035,10 +5425,17 @@ if (sbClient){
   sbClient.auth.getSession().then(function(res){
     handleSession(res && res.data ? res.data.session : null);
   }, function(){});
+} else {
+  /* Supabase library failed to load — no login is possible at all;
+     say so on the gate instead of leaving the checking spinner up. */
+  accessState = "login";
+  var gm0 = $("gateMsg");
+  if (gm0) showMsg(gm0, T("gisLoadFailMsg"), false);
 }
 
 applyI18n();
 renderAccountUI();
+renderGate();
 </script>
 
 <script>

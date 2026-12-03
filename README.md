@@ -35,17 +35,39 @@ UI and test languages (Bengali / English / Hindi and combinations).
 - **Owner account:** GitHub `sscinsight-prep` / `sscinsightbengali@gmail.com`
   (Supabase sign-in offers no Google button — sign in with GitHub),
   organisation "sscinsight-prep's Org" (Free).
-- **Auth:** Google login only — "Continue with Google" button.
-  Login uses Google Identity Services on the same page (ID-token flow:
-  GIS popup shows the app name "MockEngine", then the ID token is
-  exchanged for a Supabase session via `signInWithIdToken` with a
-  nonce). The user never leaves the app page — no Supabase redirect,
-  no Supabase domain shown, no post-login 404. (The earlier
-  `signInWithOAuth` redirect flow was removed Dec 2026 because Google
-  showed "to continue to mhjjdqfunazqkbwkxrik.supabase.co" and login
-  ended on a GitHub Pages 404.) The logged-in Google name/email shows
-  on the Account screen and Home strip, with Logout. Guest mode works
-  fully offline without login.
+- **Auth:** Google login only — "Continue with Google" button, and
+  **login is mandatory** (Dec 2026): the app opens on a full-screen
+  login gate and there is no guest mode any more. Login uses Google
+  Identity Services on the same page (ID-token flow: GIS popup shows
+  the app name "MockEngine", then the ID token is exchanged for a
+  Supabase session via `signInWithIdToken` with a nonce). The user
+  never leaves the app page — no Supabase redirect, no Supabase domain
+  shown, no post-login 404. (The earlier `signInWithOAuth` redirect
+  flow was removed Dec 2026 because Google showed "to continue to
+  mhjjdqfunazqkbwkxrik.supabase.co" and login ended on a GitHub Pages
+  404.) The logged-in Google name/email shows on the Account screen
+  and Home strip, with Logout (logout returns to the login gate).
+- **Admin, allowlist and subscription (Dec 2026):** after Google
+  login — and before the device-binding claim — the app calls
+  `is_allowed()` (SECURITY DEFINER RPC, email taken from the caller's
+  JWT). If the Gmail is not on the allowlist, the user sees only a
+  subscription screen with their Gmail and a WhatsApp button to the
+  owner's number (+91 79801 43221, prefilled Bengali message "I want
+  to take a subscription for this application", including their Gmail)
+  plus Logout; their device is never claimed, so a later granted Gmail
+  is never blocked by an earlier unregistered attempt. Tables
+  `public.admins` (email PK) and `public.allowed_users` (email PK,
+  note, added_by, created_at), RLS on, no direct table access — only
+  SECURITY DEFINER functions `is_admin()`, `is_allowed()`,
+  `list_allowed()`, `add_allowed(email, note)`, `remove_allowed(email)`
+  (all EXECUTE-granted to `authenticated`). Admins:
+  `titir95biplab@gmail.com` (owner) and `sscinsightbengali@gmail.com`.
+  Admins get an **Admin Panel** on the Account screen (list allowed
+  users with count, add a Gmail, remove a Gmail behind a confirm
+  modal). Seeded allowed users: the owner's 5 Gmails plus
+  `ddyutimala@gmail.com` (teacher). Owner flow: student pays on
+  WhatsApp → owner adds their Gmail in the Admin Panel → student logs
+  in with that Gmail and gets instant access.
 - **Device binding (one account, one device at a time):** each device
   keeps a persistent random ID in localStorage (`mockengine_device_id`).
   Table `public.device_bindings` (`device_id` PK, `user_id`, `email`,
@@ -125,7 +147,7 @@ UI and test languages (Bengali / English / Hindi and combinations).
 
 - The app is one self-contained HTML file; do not split it without asking
   the owner. Keep the Purple Pulse UI, the trilingual system, and the
-  guest-mode/offline behaviour intact.
+  mandatory-login + allowlist behaviour intact (there is no guest mode).
 - Never add an "AI verification / disclaimer" box to study materials and
   never change the owner's branding; those rules live in the owner's
   notes, not in this repo.
