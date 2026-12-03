@@ -345,7 +345,7 @@ button, select, input:not([type="checkbox"]), textarea { min-height: 44px; }
 /* forms */
 label.f { display: block; margin: 14px 0 6px; font-weight: 600; }
 label.f .opt { font-weight: 400; color: var(--muted); font-size: .88rem; }
-input[type="text"], input[type="number"], textarea, select {
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], textarea, select {
   width: 100%; border: 1.5px solid var(--border); border-radius: 14px;
   background: var(--surface-2); color: var(--text); padding: 11px 13px;
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -1596,6 +1596,48 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
 .qtext .q-alt { font-size: .86em; color: var(--muted); }
 @media(max-width:370px){ .ui-lang-sel { max-width: 96px; font-size: 12px; } }
 
+/* ============ ACCOUNT / CLOUD SYNC ============ */
+.account-strip {
+  margin: 0 16px 14px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(145deg,#241D3B,#19152D);
+  border: 1px solid var(--border); box-shadow: var(--shadow-card);
+  display: flex; align-items: center; gap: 12px;
+}
+.account-strip .as-ic {
+  width: 42px; height: 42px; min-width: 42px; border-radius: 50%;
+  background: linear-gradient(145deg,#7C5CBF,#4C2E85);
+  display: grid; place-items: center;
+  border: 1.5px solid rgba(192,132,252,.5); position: relative; flex: 0 0 auto;
+}
+.account-strip .as-dot {
+  position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px;
+  border-radius: 50%; background: #A8A1BC; border: 2px solid var(--bg);
+}
+.account-strip .as-main { flex: 1; min-width: 0; }
+.account-strip .as-title {
+  font-weight: 700; font-size: 15px; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.account-strip .as-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 1px; }
+.as-btn {
+  flex: 0 0 auto; min-height: 42px; padding: 8px 14px; border-radius: 12px;
+  background: var(--gradient); color: #fff; font-weight: 700; font-size: 13.5px;
+  box-shadow: var(--shadow-violet); white-space: nowrap;
+}
+.as-btn:active { transform: scale(.96); }
+.auth-tabs { display: flex; gap: 8px; margin: 14px 0 2px; }
+.auth-tabs .chip-btn { flex: 1; min-height: 44px; font-size: 14.5px; }
+.acct-user { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; }
+.acct-user .avatar { width: 48px; height: 48px; flex: 0 0 auto; }
+.acct-user .au-name { font-weight: 700; font-size: 16.5px; line-height: 1.3; overflow-wrap: break-word; }
+.acct-user .au-email { font-size: 13px; color: var(--muted); overflow-wrap: break-word; }
+.sync-row {
+  display: flex; align-items: center; gap: 9px; padding: 11px 13px;
+  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 14px; font-weight: 600; margin-bottom: 12px;
+}
+.sync-row .sr-dot { width: 10px; height: 10px; min-width: 10px; border-radius: 50%; background: #A8A1BC; }
+
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
     animation-duration:.01ms!important;
@@ -1647,6 +1689,18 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
     <div class="greeting">
       <h1><svg width="27" height="27" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M7.2 11.6V6.1a1.55 1.55 0 0 1 3.1 0V4.4a1.55 1.55 0 0 1 3.1 0v-1a1.55 1.55 0 0 1 3.1 0v6.2l1.1-1.7a1.6 1.6 0 0 1 2.7 1.7l-2.5 4.1A7.4 7.4 0 0 1 11.4 19h-.7c-2.5 0-4-1-5.3-2.9L3.6 13a1.6 1.6 0 0 1 2.6-1.7l1 1.3z"/></svg><span id="greetText">শুভ সকাল, পরীক্ষার্থী!</span></h1>
       <p data-i18n="greetSub">আজও একটু অনুশীলন করি? লক্ষ্য আরও কাছে!</p>
+    </div>
+
+    <div class="account-strip" id="accountStrip">
+      <div class="as-ic">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 3-8 8-8s8 3 8 8"/></svg>
+        <span class="as-dot" id="asDot" aria-hidden="true"></span>
+      </div>
+      <div class="as-main">
+        <div class="as-title" id="asTitle">ডেটা ক্লাউডে সেভ করো</div>
+        <div class="as-sub" id="asSub">Guest mode — ডেটা শুধু এই ডিভাইসে</div>
+      </div>
+      <button class="as-btn" id="asBtn">লগইন / সাইন আপ</button>
     </div>
 
     <div class="hero-card">
@@ -2219,6 +2273,51 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
     </div>
   </section>
 
+  <!-- ============ VIEW: ACCOUNT / CLOUD SYNC ============ -->
+  <section class="view view-pad" id="view-account">
+    <button class="btn ghost small" id="btnAccountBack" data-i18n="backHome">← হোমে ফিরে যাও</button>
+    <div id="authLoggedOut">
+      <div class="card">
+        <h2 style="font-size:1.3rem" data-i18n="accountTitle">অ্যাকাউন্ট</h2>
+        <p class="muted" data-i18n="accountSub">লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। অন্য ফোন বা ল্যাপটপে একই ইমেল দিয়ে লগইন করলেই সব ফিরে পাবে।</p>
+        <div class="auth-tabs">
+          <button class="chip-btn active" id="tabLogin" data-i18n="loginTab">লগইন</button>
+          <button class="chip-btn" id="tabSignup" data-i18n="signupTab">সাইন আপ</button>
+        </div>
+        <div id="signupNameWrap" style="display:none">
+          <label class="f" for="authName" data-i18n="nameL">তোমার নাম *</label>
+          <input type="text" id="authName" autocomplete="name" placeholder="যেমন: Rahul Das" />
+        </div>
+        <label class="f" for="authEmail" data-i18n="emailL">ইমেল *</label>
+        <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" />
+        <label class="f" for="authPassword" data-i18n="passwordL">পাসওয়ার্ড *</label>
+        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
+        <p class="muted" id="pwdHint" style="display:none;margin:6px 0 0" data-i18n="pwdHint">কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।</p>
+        <div class="msg" id="authMsg"></div>
+        <button class="btn primary block" id="btnAuthSubmit" style="margin-top:14px">লগইন করো</button>
+        <p class="muted" style="margin:12px 0 0" data-i18n="guestNote">লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।</p>
+      </div>
+    </div>
+    <div id="authLoggedIn" style="display:none">
+      <div class="card">
+        <h2 style="font-size:1.3rem" data-i18n="accountTitle">অ্যাকাউন্ট</h2>
+        <div class="acct-user">
+          <div class="avatar" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4"/><path d="M4 22c0-5 3-8 8-8s8 3 8 8"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="au-name" id="acctUserName">Student</div>
+            <div class="au-email" id="acctUserEmail"></div>
+          </div>
+        </div>
+        <div class="sync-row"><span class="sr-dot" id="syncDot"></span><span id="syncStatusText">—</span></div>
+        <p class="muted" data-i18n="syncExplain">তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।</p>
+        <button class="btn primary block" id="btnSyncNow" data-i18n="syncNowBtn">এখনই সিঙ্ক করো</button>
+        <button class="btn danger block" id="btnLogout" data-i18n="logoutBtn" style="margin-top:10px">লগ আউট</button>
+      </div>
+    </div>
+  </section>
+
 </main>
 </div>
 
@@ -2287,6 +2386,7 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 "use strict";
 /* ================= STATE (persisted in localStorage) ================= */
@@ -2308,7 +2408,11 @@ function nextId(){ return ++uid; }
 function saveData(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ tests: tests, uid: uid, revision: revisionBank, revisionAttempts: revisionAttempts, subjects: subjects }));
+    localStorage.setItem("bookToMockTestApp_v1_savedAt", String(Date.now()));
   }catch(e){ /* storage full or unavailable — app keeps working for this session */ }
+  /* cloud sync hook (defined by the Supabase script at the end of the page;
+     a no-op in guest mode or before that script has loaded) */
+  if (typeof scheduleCloudSync === "function") scheduleCloudSync();
 }
 function loadData(){
   try{
@@ -2755,7 +2859,7 @@ function totalMinutes(t){
 function showMsg(el, text, ok){ el.textContent = text; el.className = "msg " + (ok ? "ok" : "err"); }
 function clearMsg(el){ el.textContent=""; el.className="msg"; }
 
-var VIEWS = ["view-home","view-library","view-subject","view-create","view-detail","view-scan","view-play","view-result","view-revision","view-dashboard","view-mock"];
+var VIEWS = ["view-home","view-library","view-subject","view-create","view-detail","view-scan","view-play","view-result","view-revision","view-dashboard","view-mock","view-account"];
 function show(viewId){
   VIEWS.forEach(function(v){ $(v).classList.toggle("active", v===viewId); });
   var bn = $("bottomNav"); if (bn) bn.style.display = (viewId==="view-play") ? "none" : "";
@@ -4285,6 +4389,306 @@ initCropDrag();
 try{ if (!localStorage.getItem(STORAGE_KEY)) saveData(); }catch(e){}
 applyI18n();
 renderLibrary();
+</script>
+
+<script>
+/* ================= SUPABASE — ACCOUNT + CLOUD SYNC =================
+   Guest mode (not logged in): the app works exactly as before, data only
+   in localStorage. Logged in: the whole app state — the same JSON that
+   saveData() writes to localStorage — is mirrored to the Supabase
+   user_data table, one row per user (user_id = the user's auth id;
+   row-level security on the server enforces own-row-only access). */
+var SB_URL = "https://mhjjdqfunazqkbwkxrik.supabase.co";
+var SB_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1oampkcWZ1bmF6cWtid2t4cmlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDI5MzksImV4cCI6MjExMTg3ODkzOX0.uKG7hgOCvPKEQPMioMily16wSREvrivRcSCFdDZV1LE";
+var SYNC_META_KEY = "bookToMockTestApp_v1_savedAt";
+var sbClient = null;
+var sbUser = null;
+var syncStatus = "guest"; /* guest | syncing | synced | offline | error */
+var syncTimer = null;
+var syncReconciledFor = null;
+var authMode = "login";
+
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    sbClient = window.supabase.createClient(SB_URL, SB_ANON_KEY);
+  }
+} catch (e) { sbClient = null; }
+
+/* ---- trilingual strings for the account UI, added to the shared dict ---- */
+var I18N_AUTH = {
+  accountTitle:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
+  accountSub:{bn:"লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। অন্য ফোন বা ল্যাপটপে একই ইমেল দিয়ে লগইন করলেই সব ফিরে পাবে।",en:"Log in and all your tests, scores and Revision Bank stay saved in the cloud — change your phone and nothing is lost. Log in on any other phone or laptop with the same email and everything comes back.",hi:"लॉग इन करने पर तुम्हारे सारे टेस्ट, स्कोर और Revision Bank क्लाउड में सेव रहेंगे — फ़ोन बदलने पर भी कुछ नहीं खोएगा। किसी दूसरे फ़ोन या लैपटॉप पर उसी ईमेल से लॉग इन करते ही सब वापस मिलेगा।"},
+  loginTab:{bn:"লগইন",en:"Log in",hi:"लॉग इन"},
+  signupTab:{bn:"সাইন আপ",en:"Sign up",hi:"साइन अप"},
+  nameL:{bn:"তোমার নাম *",en:"Your name *",hi:"आपका नाम *"},
+  emailL:{bn:"ইমেল *",en:"Email *",hi:"ईमेल *"},
+  passwordL:{bn:"পাসওয়ার্ড *",en:"Password *",hi:"पासवर्ड *"},
+  pwdHint:{bn:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।",en:"Use a password of at least 6 characters.",hi:"कम से कम ६ अक्षरों का पासवर्ड रखो।"},
+  loginBtn:{bn:"লগইন করো",en:"Log in",hi:"लॉग इन करो"},
+  signupBtn:{bn:"অ্যাকাউন্ট খোলো",en:"Create account",hi:"खाता बनाओ"},
+  logoutBtn:{bn:"লগ আউট",en:"Log out",hi:"लॉग आउट"},
+  syncNowBtn:{bn:"এখনই সিঙ্ক করো",en:"Sync now",hi:"अभी सिंक करो"},
+  guestNote:{bn:"লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।",en:"The app also works fully without logging in — then your data stays only on this device (Guest mode).",hi:"लॉग इन किए बिना भी ऐप पूरी तरह चलेगा — तब डेटा सिर्फ़ इस डिवाइस पर रहेगा (Guest mode)।"},
+  syncExplain:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।",en:"All your tests, scores and Revision Bank sync to the cloud automatically — after every save. You only ever see your own data.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank अपने आप क्लाउड में सिंक होते हैं — हर सेव के बाद। तुम सिर्फ़ अपना ही डेटा देखोगे।"},
+  accountBtn:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
+  stripLoginTitle:{bn:"ডেটা ক্লাউডে সেভ করো",en:"Save your data in the cloud",hi:"डेटा क्लाउड में सेव करो"},
+  stripLoginBtn:{bn:"লগইন / সাইন আপ",en:"Log in / Sign up",hi:"लॉग इन / साइन अप"}
+};
+for (var _ak in I18N_AUTH) I18N[_ak] = I18N_AUTH[_ak];
+
+/* ---- sync status UI (Home strip + Account view) ---- */
+function syncStatusText(){
+  if (!sbUser) return L3("Guest mode — ডেটা শুধু এই ডিভাইসে", "Guest mode — data on this device only", "Guest mode — डेटा सिर्फ़ इस डिवाइस पर");
+  if (syncStatus === "syncing") return L3("সিঙ্ক হচ্ছে…", "Syncing…", "सिंक हो रहा है…");
+  if (syncStatus === "synced") return L3("সিঙ্ক হয়েছে ✓", "Synced ✓", "सिंक हो गया ✓");
+  if (syncStatus === "offline") return L3("অফলাইন — পরে সিঙ্ক হবে", "Offline — will sync later", "ऑफ़लाइन — बाद में सिंक होगा");
+  if (syncStatus === "error") return L3("সিঙ্ক হয়নি — আবার চেষ্টা হবে", "Couldn't sync — will retry", "सिंक नहीं हुआ — फिर कोशिश होगी");
+  return L3("লগইন আছে", "Logged in", "लॉग इन हो");
+}
+function syncDotColor(){
+  if (!sbUser) return "#A8A1BC";
+  if (syncStatus === "synced") return "#34D399";
+  if (syncStatus === "syncing") return "#FBBF24";
+  return "#FB7185";
+}
+function setSyncStatus(s){ syncStatus = s; renderAccountUI(); }
+function userDisplayName(){
+  if (!sbUser) return "";
+  return (sbUser.user_metadata && sbUser.user_metadata.name) || sbUser.email || "";
+}
+function renderAccountUI(){
+  var title = $("asTitle"), sub = $("asSub"), btn = $("asBtn"), dot = $("asDot");
+  if (sbUser){
+    if (title) title.textContent = userDisplayName();
+    if (sub) sub.textContent = syncStatusText();
+    if (btn) btn.textContent = T("accountBtn");
+  } else {
+    if (title) title.textContent = T("stripLoginTitle");
+    if (sub) sub.textContent = syncStatusText();
+    if (btn) btn.textContent = T("stripLoginBtn");
+  }
+  if (dot) dot.style.background = syncDotColor();
+  var lo = $("authLoggedOut"), li = $("authLoggedIn");
+  if (lo) lo.style.display = sbUser ? "none" : "";
+  if (li) li.style.display = sbUser ? "" : "none";
+  if (sbUser){
+    var un = $("acctUserName"), ue = $("acctUserEmail"), st = $("syncStatusText"), sd = $("syncDot");
+    if (un) un.textContent = userDisplayName();
+    if (ue) ue.textContent = sbUser.email || "";
+    if (st) st.textContent = syncStatusText();
+    if (sd) sd.style.background = syncDotColor();
+  }
+}
+function openAccount(){ renderAccountUI(); show("view-account"); }
+
+/* ---- sync engine ---- */
+function getLocalSavedAt(){
+  try { return parseInt(localStorage.getItem(SYNC_META_KEY) || "0", 10) || 0; } catch (e) { return 0; }
+}
+/* "Real" local data = anything beyond the untouched demo test. A fresh
+   device seeds the demo with a brand-new savedAt timestamp; that must
+   never count as newer than a real cloud copy. */
+function localHasRealData(){
+  if (revisionBank.length || revisionAttempts.length) return true;
+  for (var i = 0; i < tests.length; i++){
+    var t = tests[i];
+    if (!t) continue;
+    if (!t.demo) return true;
+    if ((t.attempts || []).length) return true;
+  }
+  return false;
+}
+function currentStateObject(){
+  return { tests: tests, uid: uid, revision: revisionBank, revisionAttempts: revisionAttempts, subjects: subjects };
+}
+function scheduleCloudSync(){
+  if (!sbClient || !sbUser) return;
+  if (!navigator.onLine){ setSyncStatus("offline"); return; }
+  setSyncStatus("syncing");
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){ uploadCloud(); }, 2000);
+}
+function uploadCloud(){
+  if (!sbClient || !sbUser) return;
+  if (!navigator.onLine){ setSyncStatus("offline"); return; }
+  setSyncStatus("syncing");
+  var payload = { user_id: sbUser.id, data: currentStateObject(), updated_at: new Date().toISOString() };
+  sbClient.from("user_data").upsert(payload, { onConflict: "user_id" }).then(function(res){
+    if (res && res.error) setSyncStatus(navigator.onLine ? "error" : "offline");
+    else setSyncStatus("synced");
+  }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
+}
+/* Replace local state with the cloud copy, then re-render the open view.
+   Writes localStorage directly (not via saveData) so it cannot loop
+   back into an upload. */
+function applyCloudState(dataObj, cloudTime){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+    localStorage.setItem(SYNC_META_KEY, String(cloudTime || Date.now()));
+  } catch (e) {}
+  var parsed = loadData();
+  if (parsed){
+    tests = parsed.tests;
+    revisionBank = Array.isArray(parsed.revision) ? parsed.revision : [];
+    revisionAttempts = Array.isArray(parsed.revisionAttempts) ? parsed.revisionAttempts : [];
+    subjects = [];
+    var seen = {};
+    function pushSub(name){
+      var n = String(name == null ? "" : name).trim();
+      if (!n) return;
+      var k = n.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true; subjects.push(n);
+    }
+    if (Array.isArray(parsed.subjects)) parsed.subjects.forEach(pushSub);
+    tests.forEach(function(t){ pushSub(t && t.subject); });
+    tests.forEach(function(t){
+      if (t && t.demo && !(t.questions.length && t.questions[0] && t.questions[0].ml)) t.questions = DEMO_QUESTIONS;
+    });
+  }
+  renderLibrary();
+  var active = document.querySelector(".view.active");
+  if (!active) return;
+  if (active.id === "view-library") renderLibraryPage();
+  else if (active.id === "view-subject") renderSubjectDetail();
+  else if (active.id === "view-detail") renderDetail();
+  else if (active.id === "view-revision") renderRevision();
+  else if (active.id === "view-dashboard") renderDashboard();
+}
+/* On login: cloud copy wins when it is newer than local (or local holds
+   only the untouched demo); otherwise local uploads — so data already on
+   this phone migrates to the cloud on first login and is never lost. */
+function reconcileCloud(){
+  if (!sbClient || !sbUser) return;
+  if (syncReconciledFor === sbUser.id){ uploadCloud(); return; }
+  syncReconciledFor = sbUser.id;
+  setSyncStatus("syncing");
+  sbClient.from("user_data").select("data, updated_at").eq("user_id", sbUser.id).maybeSingle().then(function(res){
+    if (res && res.error){ setSyncStatus(navigator.onLine ? "error" : "offline"); return; }
+    var row = res ? res.data : null;
+    if (row && row.data){
+      var cloudTime = Date.parse(row.updated_at || "") || 0;
+      if (!localHasRealData() || cloudTime > getLocalSavedAt()){
+        applyCloudState(row.data, cloudTime);
+        setSyncStatus("synced");
+        return;
+      }
+    }
+    uploadCloud();
+  }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
+}
+
+/* ---- auth UI ---- */
+function setAuthMode(m){
+  authMode = m;
+  var tl = $("tabLogin"), ts = $("tabSignup");
+  if (tl) tl.classList.toggle("active", m === "login");
+  if (ts) ts.classList.toggle("active", m === "signup");
+  var nw = $("signupNameWrap"); if (nw) nw.style.display = m === "signup" ? "" : "none";
+  var ph = $("pwdHint"); if (ph) ph.style.display = m === "signup" ? "" : "none";
+  var btn = $("btnAuthSubmit"); if (btn) btn.textContent = T(m === "signup" ? "signupBtn" : "loginBtn");
+  var pw = $("authPassword"); if (pw) pw.setAttribute("autocomplete", m === "signup" ? "new-password" : "current-password");
+  clearMsg($("authMsg"));
+}
+function submitAuth(){
+  var msg = $("authMsg");
+  if (!sbClient || !navigator.onLine){
+    showMsg(msg, L3("লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো। ততক্ষণ Guest mode-এ অ্যাপ পুরোপুরি চলবে।", "Login needs internet — try again when you are back online. The app keeps working fully in Guest mode meanwhile.", "लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो। तब तक ऐप Guest mode में पूरी तरह चलेगा।"), false);
+    return;
+  }
+  var email = $("authEmail").value.trim();
+  var pw = $("authPassword").value;
+  if (!email || !pw){
+    showMsg(msg, L3("ইমেল আর পাসওয়ার্ড — দুটোই লাগবে।", "Email and password — both are needed.", "ईमेल और पासवर्ड — दोनों चाहिए।"), false);
+    return;
+  }
+  var btn = $("btnAuthSubmit");
+  btn.disabled = true;
+  clearMsg(msg);
+  if (authMode === "signup"){
+    var name = $("authName").value.trim();
+    if (!name){
+      btn.disabled = false;
+      showMsg(msg, L3("সাইন আপের জন্য তোমার নামটা লাগবে।", "Your name is needed to sign up.", "साइन अप के लिए आपका नाम चाहिए।"), false);
+      return;
+    }
+    sbClient.auth.signUp({ email: email, password: pw, options: { data: { name: name } } }).then(function(res){
+      btn.disabled = false;
+      if (res && res.error){ showMsg(msg, res.error.message, false); return; }
+      if (res && res.data && res.data.session){
+        showMsg(msg, L3("অ্যাকাউন্ট তৈরি আর লগইন হয়ে গেছে! তোমার ডেটা এখন থেকে ক্লাউডে সিঙ্ক হবে।", "Account created and logged in! Your data will now sync to the cloud.", "खाता बन गया और लॉग इन भी हो गया! तुम्हारा डेटा अब क्लाउड में सिंक होगा।"), true);
+      } else {
+        showMsg(msg, L3("অ্যাকাউন্ট তৈরি হয়েছে! তোমার ইমেলে পাঠানো লিংকে ট্যাপ করে কনফার্ম করো, তারপর এখানে এসে লগইন করো।", "Account created! Tap the link sent to your email to confirm it, then come back here and log in.", "खाता बन गया! तुम्हारे ईमेल पर भेजे गए लिंक पर टैप करके कन्फ़र्म करो, फिर यहाँ आकर लॉग इन करो।"), true);
+      }
+    }, function(){
+      btn.disabled = false;
+      showMsg(msg, L3("সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Couldn't reach the server — check your internet and try again.", "सर्वर तक पहुँचा नहीं जा सका — इंटरनेट देखकर फिर कोशिश करो।"), false);
+    });
+  } else {
+    sbClient.auth.signInWithPassword({ email: email, password: pw }).then(function(res){
+      btn.disabled = false;
+      if (res && res.error){ showMsg(msg, res.error.message, false); return; }
+      showMsg(msg, L3("লগইন হয়ে গেছে!", "Logged in!", "लॉग इन हो गया!"), true);
+    }, function(){
+      btn.disabled = false;
+      showMsg(msg, L3("সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Couldn't reach the server — check your internet and try again.", "सर्वर तक पहुँचा नहीं जा सका — इंटरनेट देखकर फिर कोशिश करो।"), false);
+    });
+  }
+}
+function doLogout(){
+  if (!sbClient) return;
+  if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  sbClient.auth.signOut().then(function(){
+    sbUser = null; syncReconciledFor = null; setSyncStatus("guest"); renderAccountUI();
+  }, function(){
+    sbUser = null; syncReconciledFor = null; setSyncStatus("guest"); renderAccountUI();
+  });
+}
+
+/* ---- wiring ---- */
+$("asBtn").addEventListener("click", openAccount);
+$("btnAccountBack").addEventListener("click", function(){ goHome(); });
+$("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
+$("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
+$("btnAuthSubmit").addEventListener("click", submitAuth);
+$("btnLogout").addEventListener("click", doLogout);
+$("btnSyncNow").addEventListener("click", function(){
+  if (!navigator.onLine){ setSyncStatus("offline"); return; }
+  uploadCloud();
+});
+["authName", "authEmail", "authPassword"].forEach(function(id){
+  var el = $(id);
+  if (el) el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submitAuth(); } });
+});
+var hav = document.querySelector(".header-actions .avatar");
+if (hav){ hav.style.cursor = "pointer"; hav.setAttribute("role", "button"); hav.setAttribute("aria-label", "Account"); hav.addEventListener("click", openAccount); }
+$("uiLangSel").addEventListener("change", function(){ setAuthMode(authMode); renderAccountUI(); });
+window.addEventListener("online", function(){ if (sbUser) uploadCloud(); });
+window.addEventListener("offline", function(){ if (sbUser) setSyncStatus("offline"); });
+
+/* ---- session restore + auth state ---- */
+if (sbClient){
+  sbClient.auth.onAuthStateChange(function(event, session){
+    if (session && session.user){
+      sbUser = session.user;
+      renderAccountUI();
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") reconcileCloud();
+    } else {
+      sbUser = null; syncReconciledFor = null;
+      if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+      setSyncStatus("guest");
+      renderAccountUI();
+    }
+  });
+  sbClient.auth.getSession().then(function(res){
+    var s = res && res.data ? res.data.session : null;
+    if (s && s.user){ sbUser = s.user; renderAccountUI(); reconcileCloud(); }
+  }, function(){});
+}
+
+applyI18n();
+setAuthMode("login");
+renderAccountUI();
 </script>
 </body>
 </html>
