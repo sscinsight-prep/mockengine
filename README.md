@@ -35,8 +35,38 @@ UI and test languages (Bengali / English / Hindi and combinations).
 - **Owner account:** GitHub `sscinsight-prep` / `sscinsightbengali@gmail.com`
   (Supabase sign-in offers no Google button — sign in with GitHub),
   organisation "sscinsight-prep's Org" (Free).
-- **Auth:** email + password sign-up/login inside the app (name on sign-up).
+- **Auth:** Google login only — "Continue with Google" button
+  (Supabase Auth, Google provider, `signInWithOAuth` provider `google`).
+  Email/password login was removed Dec 2026. The logged-in Google
+  name/email shows on the Account screen and Home strip, with Logout.
   Guest mode works fully offline without login.
+- **Device binding (one account, one device at a time):** each device
+  keeps a persistent random ID in localStorage (`mockengine_device_id`).
+  Table `public.device_bindings` (`device_id` PK, `user_id`, `email`,
+  `last_seen`, `created_at`, RLS: own row only) + function
+  `public.claim_device(device_id, user_id, email)` returning
+  `ok` / `device_taken` / `user_has_device`. After Google login and on
+  app start the app claims the device: if the device is already bound
+  to another Google account the user is signed out with a message to
+  contact the admin for a Gmail change; if the account is already
+  active on another device the user is signed out and must log out
+  there first (or ask the admin). Logout deletes the user's binding
+  row, freeing both the device and the account. **Admin resets** (owner
+  only, in the Supabase dashboard): to free a device or move an account,
+  delete its row in Table Editor > device_bindings; to change a
+  student's Gmail, change the email in Authentication > Users (the
+  student then logs in with the new Google account).
+- **Google provider setup:** Google Cloud project "MockEngine Drive
+  Backup" (`decoded-app-516617-r4`), OAuth client "MockEngine Web"
+  (Client ID `984862901791-2rmcl8ree21qdutm8gn7rprk2jbaf8dj.apps.googleusercontent.com`)
+  with Authorized JavaScript origin `https://sscinsight-prep.github.io`
+  and redirect URI `https://mhjjdqfunazqkbwkxrik.supabase.co/auth/v1/callback`;
+  the same client is used for Drive backup sign-in (GIS token flow,
+  `drive.file` scope — no client secret used there). The Supabase
+  Google provider holds the client secret (created via rotation Dec 2026;
+  never stored in this repo). Supabase Auth Site URL / Redirect URLs must
+  include `https://sscinsight-prep.github.io/mockengine/` so Google login
+  returns to the app.
 - **Sync table:** `public.user_data` — `user_id uuid` (PK, references
   `auth.users`), `data jsonb` (the whole app state, same JSON as the
   localStorage key), `updated_at timestamptz`. Row Level Security is ON,
@@ -53,19 +83,25 @@ UI and test languages (Bengali / English / Hindi and combinations).
   users, 1 GB file storage. One student's whole state is typically
   10–50 KB per test, so the free tier covers thousands of students.
 
-## Backup — Google Drive (auto backup, in progress)
+## Backup — Google Drive (auto backup)
 
 - Each student's own Google Drive holds their backup (like WhatsApp chat
   backup): the app signs the student in with Google (Google Identity
   Services, `drive.file` scope — the app can only touch files it created)
-  and uploads the whole app state as a JSON backup file; restore happens
-  inside the app from the latest backup.
-- **Google Cloud project:** "MockEngine Drive Backup" (setup in progress,
-  Dec 2026) — Drive API enabled, OAuth consent screen (External, app name
-  "MockEngine"), OAuth web client with Authorized JavaScript origin
-  `https://sscinsight-prep.github.io`. The OAuth **Client ID** (public
-  identifier) is embedded in `index.html` once configured. No client
-  secret is used or stored anywhere.
+  and uploads the whole app state as `mockengine-backup.json` into a
+  "MockEngine Backup" folder (created if missing, same file updated —
+  no duplicates); auto backup at most once every 24 hours after saves,
+  plus a manual "Backup now" and "Restore from Drive" (validates the
+  backup before applying, asks for confirmation, mirrors to Supabase).
+  The Drive access token lives only in memory, never in localStorage.
+- **Google Cloud project:** "MockEngine Drive Backup" (`decoded-app-516617-r4`)
+  — Drive API enabled, OAuth consent screen (External, Testing mode,
+  app name "MockEngine"), OAuth web client (see Auth above). The OAuth
+  **Client ID** (public identifier) is embedded in `index.html`.
+  Note: Testing mode means only added test users can sign in until the
+  app is published/verified — add student emails as test users in the
+  consent screen, or publish the app, before rolling Drive backup out
+  to all students.
 - **Manual backup also exists:** the app can export the whole state as a
   `.json` file and import it back, no Google setup needed.
 

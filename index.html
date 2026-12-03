@@ -1625,8 +1625,8 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
   box-shadow: var(--shadow-violet); white-space: nowrap;
 }
 .as-btn:active { transform: scale(.96); }
-.auth-tabs { display: flex; gap: 8px; margin: 14px 0 2px; }
-.auth-tabs .chip-btn { flex: 1; min-height: 44px; font-size: 14.5px; }
+.google-btn { background: #fff; color: #1f2430; border: 1.5px solid #dadce0; min-height: 52px; font-size: 1rem; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.google-btn svg { flex: 0 0 auto; }
 .acct-user { display: flex; align-items: center; gap: 12px; margin: 14px 0 12px; }
 .acct-user .avatar { width: 48px; height: 48px; flex: 0 0 auto; }
 .acct-user .au-name { font-weight: 700; font-size: 16.5px; line-height: 1.3; overflow-wrap: break-word; }
@@ -1700,7 +1700,19 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
         <div class="as-title" id="asTitle">ডেটা ক্লাউডে সেভ করো</div>
         <div class="as-sub" id="asSub">Guest mode — ডেটা শুধু এই ডিভাইসে</div>
       </div>
-      <button class="as-btn" id="asBtn">লগইন / সাইন আপ</button>
+      <button class="as-btn" id="asBtn">Google দিয়ে লগইন</button>
+    </div>
+
+    <div class="account-strip" id="driveStrip" style="margin-top:10px">
+      <div class="as-ic">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.6 4.6 0 0 1-.5-9.16A5.6 5.6 0 0 1 17.4 11 3.8 3.8 0 0 1 17 18.5H7z"/><path d="M12 12.5v6M9.8 14.8 12 12.6l2.2 2.2"/></svg>
+        <span class="as-dot" id="driveStripDot" aria-hidden="true"></span>
+      </div>
+      <div class="as-main">
+        <div class="as-title" data-i18n="driveTitle">Google Drive ব্যাকআপ</div>
+        <div class="as-sub" id="driveStripSub">—</div>
+      </div>
+      <button class="as-btn" id="driveStripBtn" data-i18n="driveOpenBtn">খোলো</button>
     </div>
 
     <div class="hero-card">
@@ -2279,22 +2291,12 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
     <div id="authLoggedOut">
       <div class="card">
         <h2 style="font-size:1.3rem" data-i18n="accountTitle">অ্যাকাউন্ট</h2>
-        <p class="muted" data-i18n="accountSub">লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। অন্য ফোন বা ল্যাপটপে একই ইমেল দিয়ে লগইন করলেই সব ফিরে পাবে।</p>
-        <div class="auth-tabs">
-          <button class="chip-btn active" id="tabLogin" data-i18n="loginTab">লগইন</button>
-          <button class="chip-btn" id="tabSignup" data-i18n="signupTab">সাইন আপ</button>
-        </div>
-        <div id="signupNameWrap" style="display:none">
-          <label class="f" for="authName" data-i18n="nameL">তোমার নাম *</label>
-          <input type="text" id="authName" autocomplete="name" placeholder="যেমন: Rahul Das" />
-        </div>
-        <label class="f" for="authEmail" data-i18n="emailL">ইমেল *</label>
-        <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" />
-        <label class="f" for="authPassword" data-i18n="passwordL">পাসওয়ার্ড *</label>
-        <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" />
-        <p class="muted" id="pwdHint" style="display:none;margin:6px 0 0" data-i18n="pwdHint">কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।</p>
+        <p class="muted" data-i18n="accountSub">Google দিয়ে লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। একটা Google অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে।</p>
         <div class="msg" id="authMsg"></div>
-        <button class="btn primary block" id="btnAuthSubmit" style="margin-top:14px">লগইন করো</button>
+        <button class="btn google-btn block" id="btnGoogleLogin" style="margin-top:14px">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          <span data-i18n="googleLoginBtn">Google দিয়ে লগইন করো</span>
+        </button>
         <p class="muted" style="margin:12px 0 0" data-i18n="guestNote">লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।</p>
       </div>
     </div>
@@ -2315,6 +2317,43 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
         <button class="btn primary block" id="btnSyncNow" data-i18n="syncNowBtn">এখনই সিঙ্ক করো</button>
         <button class="btn danger block" id="btnLogout" data-i18n="logoutBtn" style="margin-top:10px">লগ আউট</button>
       </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2 style="font-size:1.3rem" data-i18n="driveTitle">Google Drive ব্যাকআপ</h2>
+      <p class="muted" data-i18n="driveSub">তোমার সব টেস্ট, স্কোর আর Revision Bank তোমার নিজের Google Drive-এও ব্যাকআপ থাকবে — WhatsApp-এর মতো। ডেটা হারালে এই Drive থেকেই Restore করে ফিরিয়ে আনতে পারবে। ব্যাকআপ ফাইলটা শুধু এই অ্যাপের তৈরি করা ফোল্ডারেই থাকে, তোমার Drive-এর আর কিছুতে অ্যাপ হাত দেয় না।</p>
+      <div id="driveNotConnected">
+        <button class="btn primary block" id="btnDriveConnect" data-i18n="driveConnectBtn">Google Drive Connect করো</button>
+      </div>
+      <div id="driveReconnect" style="display:none">
+        <div class="acct-user">
+          <div class="avatar" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.6 4.6 0 0 1-.5-9.16A5.6 5.6 0 0 1 17.4 11 3.8 3.8 0 0 1 17 18.5H7z"/><path d="M12 12.5v6M9.8 14.8 12 12.6l2.2 2.2"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="au-name" id="driveEmailReconnect"></div>
+            <div class="au-email" data-i18n="driveSessionOver">Google সেশন শেষ হয়ে গেছে — ব্যাকআপ চালু রাখতে আবার Connect করো।</div>
+          </div>
+        </div>
+        <button class="btn primary block" id="btnDriveReconnect" data-i18n="driveReconnectBtn">আবার Connect করো</button>
+        <button class="btn block" id="btnDriveForget" data-i18n="driveDisconnectBtn" style="margin-top:10px">Disconnect করো</button>
+      </div>
+      <div id="driveConnected" style="display:none">
+        <div class="acct-user">
+          <div class="avatar" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.6 4.6 0 0 1-.5-9.16A5.6 5.6 0 0 1 17.4 11 3.8 3.8 0 0 1 17 18.5H7z"/><path d="M12 12.5v6M9.8 14.8 12 12.6l2.2 2.2"/></svg>
+          </div>
+          <div style="min-width:0">
+            <div class="au-name" data-i18n="driveConnectedL">Google Drive connected</div>
+            <div class="au-email" id="driveEmail"></div>
+          </div>
+        </div>
+        <div class="sync-row"><span class="sr-dot" id="driveDot"></span><span id="driveStatusText">—</span></div>
+        <p class="muted" data-i18n="driveAutoNote">Connect থাকলে অ্যাপ নিজে থেকেই দিনে একবার তোমার Drive-এ ব্যাকআপ নেবে।</p>
+        <button class="btn primary block" id="btnDriveBackupNow" data-i18n="driveBackupNowBtn">এখনই ব্যাকআপ নাও</button>
+        <button class="btn block" id="btnDriveRestore" data-i18n="driveRestoreBtn" style="margin-top:10px">Drive থেকে Restore করো</button>
+        <button class="btn danger block" id="btnDriveDisconnect" data-i18n="driveDisconnectBtn" style="margin-top:10px">Disconnect করো</button>
+      </div>
+      <div class="msg" id="driveMsg"></div>
     </div>
   </section>
 
@@ -2386,7 +2425,21 @@ body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 { font-family: var(--font-hi);
 </div>
 
 
+<!-- drive restore confirm modal -->
+<div class="modal" id="driveRestoreModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h3 style="font-size:1.2rem" data-i18n="driveRestoreTitle">Drive থেকে Restore করবে?</h3>
+    <p class="muted" id="driveRestoreInfo"></p>
+    <p class="muted" data-i18n="driveRestoreWarn">এখনকার ডেটা ব্যাকআপের ডেটা দিয়ে বদলে যাবে।</p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="btnConfirmDriveRestore" style="flex:1" data-i18n="driveRestoreYes">হ্যাঁ, Restore করো</button>
+      <button class="btn" id="btnCancelDriveRestore" data-i18n="cancel">বাতিল</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 "use strict";
 /* ================= STATE (persisted in localStorage) ================= */
@@ -4392,12 +4445,19 @@ renderLibrary();
 </script>
 
 <script>
-/* ================= SUPABASE — ACCOUNT + CLOUD SYNC =================
+/* ================= SUPABASE — GOOGLE LOGIN + CLOUD SYNC + DEVICE BINDING =================
    Guest mode (not logged in): the app works exactly as before, data only
-   in localStorage. Logged in: the whole app state — the same JSON that
-   saveData() writes to localStorage — is mirrored to the Supabase
-   user_data table, one row per user (user_id = the user's auth id;
-   row-level security on the server enforces own-row-only access). */
+   in localStorage. Logged in (Google OAuth via Supabase): the whole app
+   state — the same JSON that saveData() writes to localStorage — is
+   mirrored to the Supabase user_data table, one row per user (user_id =
+   the user's auth id; row-level security on the server enforces
+   own-row-only access).
+   Device binding: each device keeps one persistent random ID in
+   localStorage. After every Google login the server function
+   claim_device binds that device to the account — one device serves one
+   Google account, and one account is active on one device at a time.
+   A blocked login is signed out immediately and explained in the user's
+   language; logging out deletes the binding row, freeing both sides. */
 var SB_URL = "https://mhjjdqfunazqkbwkxrik.supabase.co";
 var SB_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1oampkcWZ1bmF6cWtid2t4cmlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMDI5MzksImV4cCI6MjExMTg3ODkzOX0.uKG7hgOCvPKEQPMioMily16wSREvrivRcSCFdDZV1LE";
 var SYNC_META_KEY = "bookToMockTestApp_v1_savedAt";
@@ -4406,7 +4466,22 @@ var sbUser = null;
 var syncStatus = "guest"; /* guest | syncing | synced | offline | error */
 var syncTimer = null;
 var syncReconciledFor = null;
-var authMode = "login";
+/* ---- device binding state ---- */
+var DEVICE_ID_KEY = "mockengine_device_id";
+var deviceId = null;
+var deviceVerifiedFor = null;   /* user id whose binding passed this session */
+var deviceCheckPromise = null;  /* in-flight binding check, shared by callers */
+var pendingBlockKey = null;     /* I18N key of a block message to show after forced sign-out */
+var lastBlockKey = null;        /* last block message shown — re-rendered if the UI language changes */
+try {
+  deviceId = localStorage.getItem(DEVICE_ID_KEY);
+  if (!deviceId){
+    deviceId = (window.crypto && typeof crypto.randomUUID === "function")
+      ? crypto.randomUUID()
+      : "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    localStorage.setItem(DEVICE_ID_KEY, deviceId);
+  }
+} catch (e) { deviceId = null; }
 
 try {
   if (window.supabase && typeof window.supabase.createClient === "function") {
@@ -4417,22 +4492,19 @@ try {
 /* ---- trilingual strings for the account UI, added to the shared dict ---- */
 var I18N_AUTH = {
   accountTitle:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
-  accountSub:{bn:"লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। অন্য ফোন বা ল্যাপটপে একই ইমেল দিয়ে লগইন করলেই সব ফিরে পাবে।",en:"Log in and all your tests, scores and Revision Bank stay saved in the cloud — change your phone and nothing is lost. Log in on any other phone or laptop with the same email and everything comes back.",hi:"लॉग इन करने पर तुम्हारे सारे टेस्ट, स्कोर और Revision Bank क्लाउड में सेव रहेंगे — फ़ोन बदलने पर भी कुछ नहीं खोएगा। किसी दूसरे फ़ोन या लैपटॉप पर उसी ईमेल से लॉग इन करते ही सब वापस मिलेगा।"},
-  loginTab:{bn:"লগইন",en:"Log in",hi:"लॉग इन"},
-  signupTab:{bn:"সাইন আপ",en:"Sign up",hi:"साइन अप"},
-  nameL:{bn:"তোমার নাম *",en:"Your name *",hi:"आपका नाम *"},
-  emailL:{bn:"ইমেল *",en:"Email *",hi:"ईमेल *"},
-  passwordL:{bn:"পাসওয়ার্ড *",en:"Password *",hi:"पासवर्ड *"},
-  pwdHint:{bn:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দাও।",en:"Use a password of at least 6 characters.",hi:"कम से कम ६ अक्षरों का पासवर्ड रखो।"},
-  loginBtn:{bn:"লগইন করো",en:"Log in",hi:"लॉग इन करो"},
-  signupBtn:{bn:"অ্যাকাউন্ট খোলো",en:"Create account",hi:"खाता बनाओ"},
+  accountSub:{bn:"Google দিয়ে লগইন করলে তোমার সব টেস্ট, স্কোর আর Revision Bank ক্লাউডে সেভ থাকবে — ফোন বদলালেও কিছু হারাবে না। একটা Google অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে।",en:"Log in with Google and all your tests, scores and Revision Bank stay saved in the cloud — change your phone and nothing is lost. One Google account works on one device at a time.",hi:"Google से लॉग इन करने पर तुम्हारे सारे टेस्ट, स्कोर और Revision Bank क्लाउड में सेव रहेंगे — फ़ोन बदलने पर भी कुछ नहीं खोएगा। एक Google खाता एक समय में एक ही डिवाइस पर चलेगा।"},
+  googleLoginBtn:{bn:"Google দিয়ে লগইন করো",en:"Continue with Google",hi:"Google से लॉग इन करो"},
+  loginNeedsNet:{bn:"লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো। ততক্ষণ Guest mode-এ অ্যাপ পুরোপুরি চলবে।",en:"Login needs internet — try again when you are back online. The app keeps working fully in Guest mode meanwhile.",hi:"लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो। तब तक ऐप Guest mode में पूरी तरह चलेगा।"},
+  loginFailedMsg:{bn:"লগইন শুরু করা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করো।",en:"Couldn't start the login — check your internet and try again.",hi:"लॉग इन शुरू नहीं हो पाया — इंटरनेट देखकर फिर कोशिश करो।"},
+  deviceTakenMsg:{bn:"এই ডিভাইসে ইতিমধ্যে অন্য একটি Google অ্যাকাউন্ট দিয়ে রেজিস্ট্রেশন করা আছে, তাই এই ডিভাইসে অন্য কোনো Google অ্যাকাউন্ট দিয়ে লগইন করা যাবে না। যে Google অ্যাকাউন্ট দিয়ে প্রথমে রেজিস্ট্রেশন হয়েছিল, শুধু সেটা দিয়েই এখানে লগইন করতে হবে। Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This device is already registered with another Google account, so you can't log in here with a different Google account. Only the Google account that was first registered on this device can log in here. If you need to change your Gmail, please contact the admin.",hi:"यह डिवाइस पहले से ही किसी दूसरे Google खाते से रजिस्टर है, इसलिए इस डिवाइस पर किसी दूसरे Google खाते से लॉग इन नहीं होगा। यहाँ सिर्फ़ उसी Google खाते से लॉग इन होगा जिससे पहली बार रजिस्ट्रेशन हुआ था। Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
+  userHasDeviceMsg:{bn:"এই Google অ্যাকাউন্ট দিয়ে এখন অন্য একটি ডিভাইসে লগইন করা আছে। একটা অ্যাকাউন্ট এক সময়ে একটাই ডিভাইসে চলবে — আগে ওই ডিভাইস থেকে লগ আউট করো, তারপর এখানে লগইন করো। কোনো সমস্যা হলে বা Gmail বদলাতে চাইলে অ্যাডমিনের সঙ্গে যোগাযোগ করো।",en:"This Google account is currently logged in on another device. One account works on only one device at a time — log out from that device first, then log in here. If you face any problem or need to change your Gmail, please contact the admin.",hi:"इस Google खाते से अभी किसी दूसरे डिवाइस पर लॉग इन है। एक खाता एक समय में सिर्फ़ एक ही डिवाइस पर चलेगा — पहले उस डिवाइस से लॉग आउट करो, फिर यहाँ लॉग इन करो। कोई दिक्कत हो या Gmail बदलना हो तो कृपया एडमिन से संपर्क करो।"},
   logoutBtn:{bn:"লগ আউট",en:"Log out",hi:"लॉग आउट"},
   syncNowBtn:{bn:"এখনই সিঙ্ক করো",en:"Sync now",hi:"अभी सिंक करो"},
   guestNote:{bn:"লগইন না করলেও অ্যাপটা পুরোপুরি চলবে — তখন ডেটা শুধু এই ডিভাইসেই থাকবে (Guest mode)।",en:"The app also works fully without logging in — then your data stays only on this device (Guest mode).",hi:"लॉग इन किए बिना भी ऐप पूरी तरह चलेगा — तब डेटा सिर्फ़ इस डिवाइस पर रहेगा (Guest mode)।"},
   syncExplain:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।",en:"All your tests, scores and Revision Bank sync to the cloud automatically — after every save. You only ever see your own data.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank अपने आप क्लाउड में सिंक होते हैं — हर सेव के बाद। तुम सिर्फ़ अपना ही डेटा देखोगे।"},
   accountBtn:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
   stripLoginTitle:{bn:"ডেটা ক্লাউডে সেভ করো",en:"Save your data in the cloud",hi:"डेटा क्लाउड में सेव करो"},
-  stripLoginBtn:{bn:"লগইন / সাইন আপ",en:"Log in / Sign up",hi:"लॉग इन / साइन अप"}
+  stripLoginBtn:{bn:"Google দিয়ে লগইন",en:"Log in with Google",hi:"Google से लॉग इन"}
 };
 for (var _ak in I18N_AUTH) I18N[_ak] = I18N_AUTH[_ak];
 
@@ -4454,7 +4526,8 @@ function syncDotColor(){
 function setSyncStatus(s){ syncStatus = s; renderAccountUI(); }
 function userDisplayName(){
   if (!sbUser) return "";
-  return (sbUser.user_metadata && sbUser.user_metadata.name) || sbUser.email || "";
+  var md = sbUser.user_metadata || {};
+  return md.full_name || md.name || sbUser.email || "";
 }
 function renderAccountUI(){
   var title = $("asTitle"), sub = $("asSub"), btn = $("asBtn"), dot = $("asDot");
@@ -4515,7 +4588,7 @@ function uploadCloud(){
   var payload = { user_id: sbUser.id, data: currentStateObject(), updated_at: new Date().toISOString() };
   sbClient.from("user_data").upsert(payload, { onConflict: "user_id" }).then(function(res){
     if (res && res.error) setSyncStatus(navigator.onLine ? "error" : "offline");
-    else setSyncStatus("synced");
+    else { setSyncStatus("synced"); touchDeviceBinding(); }
   }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
 }
 /* Replace local state with the cloud copy, then re-render the open view.
@@ -4578,117 +4651,536 @@ function reconcileCloud(){
   }, function(){ setSyncStatus(navigator.onLine ? "error" : "offline"); });
 }
 
-/* ---- auth UI ---- */
-function setAuthMode(m){
-  authMode = m;
-  var tl = $("tabLogin"), ts = $("tabSignup");
-  if (tl) tl.classList.toggle("active", m === "login");
-  if (ts) ts.classList.toggle("active", m === "signup");
-  var nw = $("signupNameWrap"); if (nw) nw.style.display = m === "signup" ? "" : "none";
-  var ph = $("pwdHint"); if (ph) ph.style.display = m === "signup" ? "" : "none";
-  var btn = $("btnAuthSubmit"); if (btn) btn.textContent = T(m === "signup" ? "signupBtn" : "loginBtn");
-  var pw = $("authPassword"); if (pw) pw.setAttribute("autocomplete", m === "signup" ? "new-password" : "current-password");
-  clearMsg($("authMsg"));
+/* ---- device binding ----
+   One device ↔ one Google account, one account ↔ one active device.
+   enforceDeviceBinding() runs on every session (fresh Google login and
+   restored session alike): first it confirms this account's existing
+   binding still points at THIS device, then it asks the server-side
+   claim_device() to claim/refresh the binding. A "taken" verdict signs
+   the user out at once and shows the reason in their own language. A
+   network/RPC hiccup never locks a student out — the check simply runs
+   again on the next app start. */
+function touchDeviceBinding(){
+  if (!sbClient || !sbUser || !deviceId) return;
+  sbClient.from("device_bindings").update({ last_seen: new Date().toISOString() })
+    .eq("user_id", sbUser.id).eq("device_id", deviceId)
+    .then(function(){}, function(){});
 }
-function submitAuth(){
+function blockLogin(msgKey){
+  pendingBlockKey = msgKey;
+  deviceVerifiedFor = null;
+  if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  var done = function(){
+    sbUser = null; syncReconciledFor = null; setSyncStatus("guest"); renderAccountUI();
+    showBlockMessage();
+  };
+  if (sbClient) sbClient.auth.signOut().then(done, done);
+  else done();
+}
+function showBlockMessage(){
+  if (!pendingBlockKey) return;
+  var key = pendingBlockKey; pendingBlockKey = null;
+  lastBlockKey = key;
+  openAccount();
+  var msg = $("authMsg");
+  if (msg) showMsg(msg, T(key), false);
+}
+function enforceDeviceBinding(){
+  if (!sbClient || !sbUser) return Promise.resolve(false);
+  if (!deviceId) return Promise.resolve(true); /* storage unavailable — nothing to bind */
+  if (deviceVerifiedFor === sbUser.id) return Promise.resolve(true);
+  if (deviceCheckPromise) return deviceCheckPromise;
+  var uidAtCheck = sbUser.id;
+  var emailAtCheck = sbUser.email || "";
+  var check = sbClient.from("device_bindings").select("device_id").eq("user_id", uidAtCheck).maybeSingle()
+    .then(function(res){
+      if (!sbUser || sbUser.id !== uidAtCheck) return false;
+      if (res && !res.error && res.data && res.data.device_id && res.data.device_id !== deviceId){
+        /* the account's binding now lives on another device */
+        blockLogin("userHasDeviceMsg");
+        return false;
+      }
+      return sbClient.rpc("claim_device", { p_device_id: deviceId, p_user_id: uidAtCheck, p_email: emailAtCheck })
+        .then(function(r){
+          if (!sbUser || sbUser.id !== uidAtCheck) return false;
+          if (r && r.error) return true; /* transient — re-checked next start */
+          var verdict = r ? r.data : null;
+          if (verdict === "device_taken"){ blockLogin("deviceTakenMsg"); return false; }
+          if (verdict === "user_has_device"){ blockLogin("userHasDeviceMsg"); return false; }
+          deviceVerifiedFor = uidAtCheck;
+          touchDeviceBinding();
+          return true;
+        }, function(){ return true; });
+    }, function(){ return true; });
+  deviceCheckPromise = check.then(function(ok){ deviceCheckPromise = null; return ok; },
+                                   function(){ deviceCheckPromise = null; return true; });
+  return deviceCheckPromise;
+}
+
+/* ---- Google login ---- */
+function doGoogleLogin(){
   var msg = $("authMsg");
   if (!sbClient || !navigator.onLine){
-    showMsg(msg, L3("লগইনের জন্য ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো। ততক্ষণ Guest mode-এ অ্যাপ পুরোপুরি চলবে।", "Login needs internet — try again when you are back online. The app keeps working fully in Guest mode meanwhile.", "लॉग इन के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो। तब तक ऐप Guest mode में पूरी तरह चलेगा।"), false);
+    if (msg) showMsg(msg, T("loginNeedsNet"), false);
     return;
   }
-  var email = $("authEmail").value.trim();
-  var pw = $("authPassword").value;
-  if (!email || !pw){
-    showMsg(msg, L3("ইমেল আর পাসওয়ার্ড — দুটোই লাগবে।", "Email and password — both are needed.", "ईमेल और पासवर्ड — दोनों चाहिए।"), false);
-    return;
-  }
-  var btn = $("btnAuthSubmit");
-  btn.disabled = true;
-  clearMsg(msg);
-  if (authMode === "signup"){
-    var name = $("authName").value.trim();
-    if (!name){
-      btn.disabled = false;
-      showMsg(msg, L3("সাইন আপের জন্য তোমার নামটা লাগবে।", "Your name is needed to sign up.", "साइन अप के लिए आपका नाम चाहिए।"), false);
-      return;
+  var btn = $("btnGoogleLogin");
+  if (btn) btn.disabled = true;
+  lastBlockKey = null;
+  if (msg) clearMsg(msg);
+  /* No redirectTo: Supabase returns the user to the project's configured
+     Site URL (the app itself) after Google sign-in. */
+  sbClient.auth.signInWithOAuth({ provider: "google" }).then(function(res){
+    if (res && res.error){
+      if (btn) btn.disabled = false;
+      if (msg) showMsg(msg, res.error.message, false);
     }
-    sbClient.auth.signUp({ email: email, password: pw, options: { data: { name: name } } }).then(function(res){
-      btn.disabled = false;
-      if (res && res.error){ showMsg(msg, res.error.message, false); return; }
-      if (res && res.data && res.data.session){
-        showMsg(msg, L3("অ্যাকাউন্ট তৈরি আর লগইন হয়ে গেছে! তোমার ডেটা এখন থেকে ক্লাউডে সিঙ্ক হবে।", "Account created and logged in! Your data will now sync to the cloud.", "खाता बन गया और लॉग इन भी हो गया! तुम्हारा डेटा अब क्लाउड में सिंक होगा।"), true);
-      } else {
-        showMsg(msg, L3("অ্যাকাউন্ট তৈরি হয়েছে! তোমার ইমেলে পাঠানো লিংকে ট্যাপ করে কনফার্ম করো, তারপর এখানে এসে লগইন করো।", "Account created! Tap the link sent to your email to confirm it, then come back here and log in.", "खाता बन गया! तुम्हारे ईमेल पर भेजे गए लिंक पर टैप करके कन्फ़र्म करो, फिर यहाँ आकर लॉग इन करो।"), true);
-      }
-    }, function(){
-      btn.disabled = false;
-      showMsg(msg, L3("সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Couldn't reach the server — check your internet and try again.", "सर्वर तक पहुँचा नहीं जा सका — इंटरनेट देखकर फिर कोशिश करो।"), false);
-    });
-  } else {
-    sbClient.auth.signInWithPassword({ email: email, password: pw }).then(function(res){
-      btn.disabled = false;
-      if (res && res.error){ showMsg(msg, res.error.message, false); return; }
-      showMsg(msg, L3("লগইন হয়ে গেছে!", "Logged in!", "लॉग इन हो गया!"), true);
-    }, function(){
-      btn.disabled = false;
-      showMsg(msg, L3("সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Couldn't reach the server — check your internet and try again.", "सर्वर तक पहुँचा नहीं जा सका — इंटरनेट देखकर फिर कोशिश करो।"), false);
-    });
-  }
+    /* on success the browser leaves for Google and returns signed in */
+  }, function(){
+    if (btn) btn.disabled = false;
+    if (msg) showMsg(msg, T("loginFailedMsg"), false);
+  });
 }
+/* Logout first deletes the user's own device_bindings row — while the
+   session is still valid, so RLS lets it through — which frees this
+   device for another account AND frees the account for another device.
+   Only then is the session itself signed out. */
 function doLogout(){
   if (!sbClient) return;
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
-  sbClient.auth.signOut().then(function(){
-    sbUser = null; syncReconciledFor = null; setSyncStatus("guest"); renderAccountUI();
-  }, function(){
-    sbUser = null; syncReconciledFor = null; setSyncStatus("guest"); renderAccountUI();
-  });
+  var finish = function(){
+    sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null; setSyncStatus("guest"); renderAccountUI();
+  };
+  var uidOut = sbUser ? sbUser.id : null;
+  var unbind = uidOut
+    ? sbClient.from("device_bindings").delete().eq("user_id", uidOut).then(function(){}, function(){})
+    : Promise.resolve();
+  unbind.then(function(){ sbClient.auth.signOut().then(finish, finish); });
 }
 
 /* ---- wiring ---- */
 $("asBtn").addEventListener("click", openAccount);
 $("btnAccountBack").addEventListener("click", function(){ goHome(); });
-$("tabLogin").addEventListener("click", function(){ setAuthMode("login"); });
-$("tabSignup").addEventListener("click", function(){ setAuthMode("signup"); });
-$("btnAuthSubmit").addEventListener("click", submitAuth);
+$("btnGoogleLogin").addEventListener("click", doGoogleLogin);
 $("btnLogout").addEventListener("click", doLogout);
 $("btnSyncNow").addEventListener("click", function(){
   if (!navigator.onLine){ setSyncStatus("offline"); return; }
   uploadCloud();
 });
-["authName", "authEmail", "authPassword"].forEach(function(id){
-  var el = $(id);
-  if (el) el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submitAuth(); } });
-});
 var hav = document.querySelector(".header-actions .avatar");
 if (hav){ hav.style.cursor = "pointer"; hav.setAttribute("role", "button"); hav.setAttribute("aria-label", "Account"); hav.addEventListener("click", openAccount); }
-$("uiLangSel").addEventListener("change", function(){ setAuthMode(authMode); renderAccountUI(); });
+$("uiLangSel").addEventListener("change", function(){
+  renderAccountUI();
+  if (lastBlockKey && !sbUser){ var m = $("authMsg"); if (m) showMsg(m, T(lastBlockKey), false); }
+});
 window.addEventListener("online", function(){ if (sbUser) uploadCloud(); });
 window.addEventListener("offline", function(){ if (sbUser) setSyncStatus("offline"); });
 
-/* ---- session restore + auth state ---- */
+/* ---- session restore + auth state ----
+   Every session — a fresh Google login returning from OAuth, or a
+   session restored on app start — passes the device-binding check
+   BEFORE any cloud sync runs. Only a binding-approved session reaches
+   reconcileCloud(). */
+function handleSession(session){
+  if (session && session.user){
+    sbUser = session.user;
+    renderAccountUI();
+    var uidNow = session.user.id;
+    enforceDeviceBinding().then(function(ok){
+      if (ok && sbUser && sbUser.id === uidNow) reconcileCloud();
+    });
+  } else {
+    sbUser = null; syncReconciledFor = null; deviceVerifiedFor = null;
+    if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+    setSyncStatus("guest");
+    renderAccountUI();
+  }
+}
 if (sbClient){
-  sbClient.auth.onAuthStateChange(function(event, session){
-    if (session && session.user){
-      sbUser = session.user;
-      renderAccountUI();
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") reconcileCloud();
-    } else {
-      sbUser = null; syncReconciledFor = null;
-      if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
-      setSyncStatus("guest");
-      renderAccountUI();
-    }
-  });
+  sbClient.auth.onAuthStateChange(function(event, session){ handleSession(session); });
   sbClient.auth.getSession().then(function(res){
-    var s = res && res.data ? res.data.session : null;
-    if (s && s.user){ sbUser = s.user; renderAccountUI(); reconcileCloud(); }
+    handleSession(res && res.data ? res.data.session : null);
   }, function(){});
 }
 
 applyI18n();
-setAuthMode("login");
 renderAccountUI();
+</script>
+
+<script>
+/* ================= GOOGLE DRIVE — AUTO BACKUP + RESTORE =================
+   WhatsApp-style safety net, independent of the Supabase account: the
+   whole app state (the same JSON saveData() keeps in localStorage) is
+   backed up to a file the app itself created in the signed-in Google
+   user's OWN Drive — folder "MockEngine Backup", file
+   "mockengine-backup.json" — via Google Identity Services + Drive v3.
+   Scope is drive.file, so the app can only ever touch files it created.
+   The OAuth access token lives ONLY in memory (gdToken below): it is
+   never written to localStorage and never sent to Supabase. Only the
+   connected account's email and the last-backup timestamp are kept in
+   localStorage, so the UI can show them after a reload and ask the user
+   to reconnect when there is no live token. */
+var GD_CLIENT_ID = "984862901791-2rmcl8ree21qdutm8gn7rprk2jbaf8dj.apps.googleusercontent.com";
+var GD_SCOPE = "https://www.googleapis.com/auth/drive.file";
+var GD_FOLDER_NAME = "MockEngine Backup";
+var GD_FILE_NAME = "mockengine-backup.json";
+var GD_META_EMAIL = "bookToMockTestApp_drive_email";
+var GD_META_LAST = "bookToMockTestApp_drive_lastBackup";
+var GD_DAY_MS = 24 * 60 * 60 * 1000;
+var gdToken = null;          /* in memory only — never persisted */
+var gdTokenExpiresAt = 0;
+var gdTokenClient = null;
+var gdEmail = "";
+var gdLastBackup = 0;
+var gdStatus = "idle";       /* idle | backing | ok | failed | offline | expired */
+var gdBusy = false;
+var gdAutoTimer = null;
+var gdPendingRestore = null; /* parsed backup waiting for confirmation */
+try { gdEmail = localStorage.getItem(GD_META_EMAIL) || ""; } catch (e) {}
+try { gdLastBackup = parseInt(localStorage.getItem(GD_META_LAST) || "0", 10) || 0; } catch (e) {}
+
+/* ---- trilingual strings for the Drive UI, added to the shared dict ---- */
+var I18N_DRIVE = {
+  driveTitle:{bn:"Google Drive ব্যাকআপ",en:"Google Drive Backup",hi:"Google Drive बैकअप"},
+  driveSub:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank তোমার নিজের Google Drive-এও ব্যাকআপ থাকবে — WhatsApp-এর মতো। ডেটা হারালে এই Drive থেকেই Restore করে ফিরিয়ে আনতে পারবে। ব্যাকআপ ফাইলটা শুধু এই অ্যাপের তৈরি করা ফোল্ডারেই থাকে, তোমার Drive-এর আর কিছুতে অ্যাপ হাত দেয় না।",en:"All your tests, scores and Revision Bank are also backed up to your own Google Drive — just like WhatsApp. If data is ever lost, you can restore it right from this Drive. The backup lives only in a folder this app creates; the app never touches anything else in your Drive.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank तुम्हारे अपने Google Drive में भी बैकअप रहेंगे — बिल्कुल WhatsApp की तरह। डेटा खो जाए तो इसी Drive से Restore करके वापस मिलेगा। बैकअप सिर्फ़ इसी ऐप के बनाए फ़ोल्डर में रहता है; ऐप तुम्हारे Drive की किसी और चीज़ को हाथ नहीं लगाता।"},
+  driveConnectBtn:{bn:"Google Drive Connect করো",en:"Connect Google Drive",hi:"Google Drive Connect करो"},
+  driveReconnectBtn:{bn:"আবার Connect করো",en:"Reconnect",hi:"फिर से Connect करो"},
+  driveSessionOver:{bn:"Google সেশন শেষ হয়ে গেছে — ব্যাকআপ চালু রাখতে আবার Connect করো।",en:"Your Google session has ended — reconnect to keep backups running.",hi:"तुम्हारा Google सेशन ख़त्म हो गया है — बैकअप जारी रखने के लिए फिर से Connect करो।"},
+  driveConnectedL:{bn:"Google Drive connected",en:"Google Drive connected",hi:"Google Drive connected"},
+  driveAutoNote:{bn:"Connect থাকলে অ্যাপ নিজে থেকেই দিনে একবার তোমার Drive-এ ব্যাকআপ নেবে।",en:"While connected, the app backs up to your Drive automatically, once a day.",hi:"Connect रहने पर ऐप अपने आप दिन में एक बार तुम्हारे Drive में बैकअप लेगा।"},
+  driveBackupNowBtn:{bn:"এখনই ব্যাকআপ নাও",en:"Backup now",hi:"अभी बैकअप लो"},
+  driveRestoreBtn:{bn:"Drive থেকে Restore করো",en:"Restore from Drive",hi:"Drive से Restore करो"},
+  driveDisconnectBtn:{bn:"Disconnect করো",en:"Disconnect",hi:"Disconnect करो"},
+  driveOpenBtn:{bn:"খোলো",en:"Open",hi:"खोलो"},
+  driveRestoreTitle:{bn:"Drive থেকে Restore করবে?",en:"Restore from Drive?",hi:"Drive से Restore करोगे?"},
+  driveRestoreWarn:{bn:"এখনকার ডেটা ব্যাকআপের ডেটা দিয়ে বদলে যাবে।",en:"Your current data will be replaced by the backup's data.",hi:"तुम्हारा मौजूदा डेटा बैकअप के डेटा से बदल जाएगा।"},
+  driveRestoreYes:{bn:"হ্যাঁ, Restore করো",en:"Yes, restore",hi:"हाँ, Restore करो"}
+};
+for (var _dk in I18N_DRIVE) I18N[_dk] = I18N_DRIVE[_dk];
+
+function gdHasToken(){ return !!gdToken && Date.now() < gdTokenExpiresAt; }
+function gdFmtClock(d){
+  var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? "AM" : "PM";
+  h = h % 12; if (h === 0) h = 12;
+  return h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+}
+function gdFmtWhen(ts){
+  var d = new Date(ts), now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  var isYest = d.getFullYear() === yest.getFullYear() && d.getMonth() === yest.getMonth() && d.getDate() === yest.getDate();
+  if (sameDay) return L3("আজ", "today", "आज") + ", " + gdFmtClock(d);
+  if (isYest) return L3("গতকাল", "yesterday", "कल") + ", " + gdFmtClock(d);
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear() + ", " + gdFmtClock(d);
+}
+function gdStatusText(){
+  if (gdStatus === "backing") return L3("ব্যাকআপ হচ্ছে…", "Backing up…", "बैकअप हो रहा है…");
+  if (gdStatus === "failed") return L3("ব্যাকআপ হয়নি — আবার চেষ্টা হবে", "Backup failed — will retry", "बैकअप नहीं हुआ — फिर कोशिश होगी");
+  if (gdStatus === "offline") return L3("অফলাইন — অনলাইন হলে ব্যাকআপ হবে", "Offline — will back up when back online", "ऑफ़लाइन — ऑनलाइन होते ही बैकअप होगा");
+  if (gdStatus === "expired") return L3("Google সেশন শেষ — আবার Connect করো", "Google session expired — please reconnect", "Google सेशन ख़त्म — फिर से Connect करो");
+  if (gdLastBackup) return L3("শেষ ব্যাকআপ: ", "Last backup: ", "आखिरी बैकअप: ") + gdFmtWhen(gdLastBackup);
+  return L3("এখনো ব্যাকআপ হয়নি", "No backup yet", "अभी तक बैकअप नहीं हुआ");
+}
+function gdDotColor(){
+  if (gdStatus === "backing") return "#FBBF24";
+  if (gdStatus === "failed" || gdStatus === "expired") return "#FB7185";
+  if (gdHasToken() && gdLastBackup) return "#34D399";
+  return "#A8A1BC";
+}
+function renderDriveUI(){
+  var nc = $("driveNotConnected"), rc = $("driveReconnect"), cc = $("driveConnected");
+  var connected = gdHasToken();
+  var known = !!gdEmail;
+  if (nc) nc.style.display = (!connected && !known) ? "" : "none";
+  if (rc) rc.style.display = (!connected && known) ? "" : "none";
+  if (cc) cc.style.display = connected ? "" : "none";
+  var em = $("driveEmail"); if (em) em.textContent = gdEmail;
+  var em2 = $("driveEmailReconnect"); if (em2) em2.textContent = gdEmail;
+  var st = $("driveStatusText"); if (st) st.textContent = gdStatusText();
+  var dot = $("driveDot"); if (dot) dot.style.background = gdDotColor();
+  var bn2 = $("btnDriveBackupNow"); if (bn2) bn2.disabled = gdBusy;
+  var rs = $("btnDriveRestore"); if (rs) rs.disabled = gdBusy;
+  /* Home strip */
+  var sub = $("driveStripSub"), sdot = $("driveStripDot");
+  if (sub){
+    if (connected) sub.textContent = gdStatusText();
+    else if (known) sub.textContent = L3("আবার Connect করলে ব্যাকআপ চালু হবে", "Reconnect to resume backups", "फिर से Connect करने पर बैकअप चालू होगा");
+    else sub.textContent = L3("Google Drive-এ অটো ব্যাকআপ বন্ধ আছে", "Auto backup to Google Drive is off", "Google Drive में ऑटो बैकअप बंद है");
+  }
+  if (sdot) sdot.style.background = gdDotColor();
+}
+function gdMsg(text, ok){ var m = $("driveMsg"); if (m) showMsg(m, text, ok); }
+function gdTestUserMsg(){
+  return L3(
+    "Google sign-in হলো না। এই অ্যাপটা এখন Google-এ Testing mode-এ আছে — তোমার Google email-টা test user হিসেবে যোগ করা না থাকলে sign-in হবে না। Biplab-কে বলো তোমার email-টা Google Cloud Console-এ test user হিসেবে যোগ করে দিতে, তারপর আবার চেষ্টা করো।",
+    "Google sign-in didn't work. This app is currently in Testing mode with Google — sign-in only works if your Google email has been added as a test user. Ask Biplab to add your email as a test user in Google Cloud Console, then try again.",
+    "Google sign-in नहीं हुआ। यह ऐप अभी Google पर Testing mode में है — तुम्हारा Google email test user के रूप में जुड़ा न हो तो sign-in नहीं होगा। Biplab से कहो कि तुम्हारा email Google Cloud Console में test user के रूप में जोड़ दें, फिर फिर से कोशिश करो।");
+}
+
+/* ---- Google Identity Services token client ---- */
+function gdInitClient(){
+  if (gdTokenClient) return true;
+  if (!(window.google && google.accounts && google.accounts.oauth2 && typeof google.accounts.oauth2.initTokenClient === "function")) return false;
+  gdTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GD_CLIENT_ID,
+    scope: GD_SCOPE,
+    callback: function(resp){
+      if (!resp || resp.error){
+        gdStatus = "failed"; renderDriveUI();
+        gdMsg(gdTestUserMsg(), false);
+        return;
+      }
+      gdToken = resp.access_token;
+      gdTokenExpiresAt = Date.now() + Math.max(60, (Number(resp.expires_in) || 3600) - 60) * 1000;
+      gdStatus = "idle";
+      gdFetchEmail(function(){
+        renderDriveUI();
+        gdMsg(L3("Google Drive connect হয়ে গেছে! এখনই প্রথম ব্যাকআপ নেওয়া হচ্ছে…", "Google Drive connected! Taking the first backup now…", "Google Drive connect हो गया! अभी पहला बैकअप लिया जा रहा है…"), true);
+        doDriveBackup(false, true); /* one backup right after connecting */
+      });
+    },
+    error_callback: function(){
+      gdStatus = "failed"; renderDriveUI();
+      gdMsg(gdTestUserMsg(), false);
+    }
+  });
+  return true;
+}
+function gdFetchEmail(done){
+  fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { "Authorization": "Bearer " + gdToken } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(info){
+      if (info && info.email){
+        gdEmail = info.email;
+        try { localStorage.setItem(GD_META_EMAIL, gdEmail); } catch (e) {}
+      }
+      done();
+    }, function(){ done(); });
+}
+function gdConnect(){
+  if (!navigator.onLine){
+    gdStatus = "offline"; renderDriveUI();
+    gdMsg(L3("Connect করতে ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো।", "Connecting needs internet — try again when you are back online.", "Connect करने के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो।"), false);
+    return;
+  }
+  if (!gdInitClient()){
+    /* GIS script may still be loading — wait briefly, then give up clearly */
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      if (gdInitClient()){ clearInterval(iv); gdRequestToken(); }
+      else if (tries >= 20){
+        clearInterval(iv);
+        gdMsg(L3("Google sign-in লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Google sign-in couldn't load — check your internet and try again.", "Google sign-in लोड नहीं हुआ — इंटरनेट देखकर फिर कोशिश करो।"), false);
+      }
+    }, 300);
+    return;
+  }
+  gdRequestToken();
+}
+function gdRequestToken(){
+  try { gdTokenClient.requestAccessToken({ prompt: gdEmail ? "" : "consent" }); }
+  catch (e) { gdStatus = "failed"; renderDriveUI(); gdMsg(gdTestUserMsg(), false); }
+}
+function gdDisconnect(){
+  if (gdToken && window.google && google.accounts && google.accounts.oauth2){
+    try { google.accounts.oauth2.revoke(gdToken, function(){}); } catch (e) {}
+  }
+  gdToken = null; gdTokenExpiresAt = 0; gdEmail = ""; gdStatus = "idle";
+  try { localStorage.removeItem(GD_META_EMAIL); } catch (e) {}
+  renderDriveUI();
+  gdMsg(L3("Google Drive disconnect হয়ে গেছে। Drive-এ থাকা পুরনো ব্যাকআপ ফাইলটা রয়ে গেছে — চাইলে Drive থেকে নিজে মুছে দিতে পারো।", "Google Drive disconnected. The old backup file stays in your Drive — you can delete it from Drive yourself if you want.", "Google Drive disconnect हो गया। Drive में मौजूद पुरानी बैकअप फ़ाइल वहीं रहेगी — चाहो तो Drive से ख़ुद हटा सकते हो।"), true);
+}
+function gdTokenExpired(){
+  gdToken = null; gdTokenExpiresAt = 0; gdStatus = "expired";
+  renderDriveUI();
+  gdMsg(L3("Google সেশন শেষ হয়ে গেছে — ব্যাকআপ/Restore-এর জন্য আবার Connect করো।", "Your Google session has expired — reconnect to back up or restore.", "तुम्हारा Google सेशन ख़त्म हो गया है — बैकअप/Restore के लिए फिर से Connect करो।"), false);
+}
+
+/* ---- Drive v3 helpers (token in the Authorization header only) ---- */
+function gdApi(url, opts){
+  opts = opts || {};
+  var headers = {};
+  if (opts.headers) for (var k in opts.headers) headers[k] = opts.headers[k];
+  headers["Authorization"] = "Bearer " + gdToken;
+  opts.headers = headers;
+  return fetch(url, opts).then(function(res){
+    if (res.status === 401){ gdTokenExpired(); throw new Error("gd-expired"); }
+    return res;
+  });
+}
+function gdFindFolder(){
+  var q = "name = '" + GD_FOLDER_NAME + "' and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+  return gdApi("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=" + encodeURIComponent("files(id,name)") + "&spaces=drive")
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if (j && j.files && j.files.length) return j.files[0].id;
+      return gdApi("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: GD_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" })
+      }).then(function(r){ return r.json(); }).then(function(f){
+        if (!f || !f.id) throw new Error("gd-folder");
+        return f.id;
+      });
+    });
+}
+function gdFindBackupFile(folderId){
+  var q = "name = '" + GD_FILE_NAME + "' and '" + folderId + "' in parents and trashed = false";
+  return gdApi("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=" + encodeURIComponent("files(id,name,modifiedTime)") + "&orderBy=modifiedTime%20desc&spaces=drive")
+    .then(function(r){ return r.json(); })
+    .then(function(j){ return (j && j.files && j.files.length) ? j.files[0] : null; });
+}
+
+/* ---- backup: create or update the same file, never duplicates ---- */
+function doDriveBackup(manual, force){
+  if (!gdHasToken()){
+    if (gdToken){ gdTokenExpired(); }
+    else if (manual) gdMsg(L3("আগে Google Drive Connect করো।", "Connect Google Drive first.", "पहले Google Drive Connect करो।"), false);
+    return;
+  }
+  if (!navigator.onLine){
+    gdStatus = "offline"; renderDriveUI();
+    if (manual) gdMsg(L3("অফলাইন আছো — অনলাইন হলে ব্যাকআপ নেওয়া হবে।", "You are offline — the backup will happen when you are back online.", "तुम ऑफ़लाइन हो — ऑनलाइन होते ही बैकअप होगा।"), false);
+    return;
+  }
+  if (gdBusy) return;
+  gdBusy = true; gdStatus = "backing"; renderDriveUI();
+  var json = null;
+  try { json = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (!json) json = JSON.stringify(currentStateObject());
+  gdFindFolder().then(function(folderId){
+    return gdFindBackupFile(folderId).then(function(existing){
+      var boundary = "mockengine_gd_boundary";
+      var meta = existing ? {} : { name: GD_FILE_NAME, parents: [folderId], mimeType: "application/json" };
+      var body = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) +
+                 "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" + json +
+                 "\r\n--" + boundary + "--";
+      var url = existing
+        ? "https://www.googleapis.com/upload/drive/v3/files/" + existing.id + "?uploadType=multipart"
+        : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+      return gdApi(url, {
+        method: existing ? "PATCH" : "POST",
+        headers: { "Content-Type": "multipart/related; boundary=" + boundary },
+        body: body
+      }).then(function(r){ if (!r.ok) throw new Error("gd-upload-" + r.status); return r; });
+    });
+  }).then(function(){
+    gdBusy = false;
+    gdLastBackup = Date.now();
+    try { localStorage.setItem(GD_META_LAST, String(gdLastBackup)); } catch (e) {}
+    gdStatus = "ok"; renderDriveUI();
+    if (manual) gdMsg(L3("ব্যাকআপ হয়ে গেছে ✓ তোমার Google Drive-এর “MockEngine Backup” ফোল্ডারে আছে।", "Backup done ✓ It is in the “MockEngine Backup” folder of your Google Drive.", "बैकअप हो गया ✓ तुम्हारे Google Drive के “MockEngine Backup” फ़ोल्डर में है।"), true);
+  }, function(err){
+    gdBusy = false;
+    if (err && err.message === "gd-expired"){ renderDriveUI(); return; }
+    gdStatus = navigator.onLine ? "failed" : "offline"; renderDriveUI();
+    if (manual) gdMsg(L3("ব্যাকআপ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Backup failed — check your internet and try again.", "बैकअप नहीं हुआ — इंटरनेट देखकर फिर कोशिश करो।"), false);
+  });
+}
+/* Auto backup: at most once every 24 hours while connected. Called after
+   app saves / successful Supabase syncs, right after connecting, and when
+   the connection comes back online. */
+function maybeAutoDriveBackup(){
+  if (!gdHasToken() || !navigator.onLine || gdBusy) return;
+  if (gdLastBackup && (Date.now() - gdLastBackup) < GD_DAY_MS) return;
+  if (gdAutoTimer) clearTimeout(gdAutoTimer);
+  gdAutoTimer = setTimeout(function(){ doDriveBackup(false, false); }, 4000);
+}
+
+/* ---- restore: validate first, confirm, then apply ---- */
+function gdIsValidBackup(obj){
+  return !!obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Array.isArray(obj.tests) &&
+    (typeof obj.uid === "number" || Array.isArray(obj.revision) || Array.isArray(obj.subjects));
+}
+function doDriveRestore(){
+  if (!gdHasToken()){
+    if (gdToken) gdTokenExpired();
+    else gdMsg(L3("আগে Google Drive Connect করো।", "Connect Google Drive first.", "पहले Google Drive Connect करो।"), false);
+    return;
+  }
+  if (!navigator.onLine){
+    gdMsg(L3("Restore করতে ইন্টারনেট লাগবে — সংযোগ এলে আবার চেষ্টা করো।", "Restoring needs internet — try again when you are back online.", "Restore करने के लिए इंटरनेट चाहिए — ऑनलाइन आते ही फिर कोशिश करो।"), false);
+    return;
+  }
+  if (gdBusy) return;
+  gdBusy = true; renderDriveUI();
+  gdFindFolder().then(function(folderId){
+    return gdFindBackupFile(folderId);
+  }).then(function(file){
+    if (!file){
+      gdBusy = false; renderDriveUI();
+      gdMsg(L3("তোমার Drive-এ কোনো MockEngine ব্যাকআপ পাওয়া গেল না। আগে একবার ব্যাকআপ নাও।", "No MockEngine backup was found in your Drive. Take a backup first.", "तुम्हारे Drive में कोई MockEngine बैकअप नहीं मिला। पहले एक बार बैकअप लो।"), false);
+      return null;
+    }
+    return gdApi("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media").then(function(r){
+      if (!r.ok) throw new Error("gd-download-" + r.status);
+      return r.text();
+    }).then(function(text){
+      gdBusy = false; renderDriveUI();
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+      if (!gdIsValidBackup(parsed)){
+        gdMsg(L3("Drive-এর ফাইলটা ঠিকঠাক MockEngine ব্যাকআপ নয় — Restore করা হলো না, তোমার এখনকার ডেটা যেমন ছিল তেমনই আছে।", "The file in Drive is not a valid MockEngine backup — nothing was restored, and your current data is untouched.", "Drive की फ़ाइल सही MockEngine बैकअप नहीं है — Restore नहीं किया गया, तुम्हारा मौजूदा डेटा वैसा का वैसा है।"), false);
+        return;
+      }
+      gdPendingRestore = parsed;
+      var when = file.modifiedTime ? gdFmtWhen(Date.parse(file.modifiedTime) || Date.now()) : "";
+      var info = $("driveRestoreInfo");
+      if (info) info.textContent = L3("ব্যাকআপে ", "The backup has ", "बैकअप में ") + parsed.tests.length +
+        L3("টা টেস্ট আছে", " tests", " टेस्ट हैं") + (when ? L3(" — ব্যাকআপ নেওয়া: ", " — backed up: ", " — बैकअप लिया गया: ") + when : "") + "।";
+      $("driveRestoreModal").classList.add("open");
+    });
+  }).then(null, function(err){
+    gdBusy = false; renderDriveUI();
+    if (err && err.message === "gd-expired") return;
+    gdMsg(L3("Restore করা গেল না — ইন্টারনেট দেখে আবার চেষ্টা করো।", "Restore didn't work — check your internet and try again.", "Restore नहीं हो सका — इंटरनेट देखकर फिर कोशिश करो।"), false);
+  });
+}
+function confirmDriveRestore(){
+  $("driveRestoreModal").classList.remove("open");
+  if (!gdPendingRestore) return;
+  var data = gdPendingRestore;
+  gdPendingRestore = null;
+  applyCloudState(data, Date.now()); /* replaces local state + re-renders */
+  if (typeof sbUser !== "undefined" && sbUser && typeof uploadCloud === "function") uploadCloud(); /* mirror the restore to Supabase too */
+  gdMsg(L3("Restore হয়ে গেছে ✓ Drive-এর ব্যাকআপের ডেটাই এখন অ্যাপে চলছে।", "Restored ✓ The app is now running on your Drive backup's data.", "Restore हो गया ✓ ऐप अब तुम्हारे Drive बैकअप के डेटा पर चल रहा है।"), true);
+  renderDriveUI();
+}
+
+/* ---- wiring ---- */
+$("btnDriveConnect").addEventListener("click", gdConnect);
+$("btnDriveReconnect").addEventListener("click", gdConnect);
+$("btnDriveDisconnect").addEventListener("click", gdDisconnect);
+$("btnDriveForget").addEventListener("click", gdDisconnect);
+$("btnDriveBackupNow").addEventListener("click", function(){ doDriveBackup(true, true); });
+$("btnDriveRestore").addEventListener("click", doDriveRestore);
+$("btnConfirmDriveRestore").addEventListener("click", confirmDriveRestore);
+$("btnCancelDriveRestore").addEventListener("click", function(){ gdPendingRestore = null; $("driveRestoreModal").classList.remove("open"); });
+$("driveStripBtn").addEventListener("click", openAccount);
+$("uiLangSel").addEventListener("change", function(){ renderDriveUI(); });
+window.addEventListener("online", function(){ maybeAutoDriveBackup(); });
+window.addEventListener("offline", function(){ if (gdHasToken()){ gdStatus = "offline"; renderDriveUI(); } });
+
+/* Hook the auto backup into the existing save / sync flow without
+   changing it: every saveData() already calls scheduleCloudSync(), and
+   every successful Supabase upload ends in uploadCloud(). */
+if (typeof scheduleCloudSync === "function"){
+  var _gdOrigSchedule = scheduleCloudSync;
+  scheduleCloudSync = function(){ _gdOrigSchedule(); maybeAutoDriveBackup(); };
+}
+if (typeof uploadCloud === "function"){
+  var _gdOrigUpload = uploadCloud;
+  uploadCloud = function(){
+    _gdOrigUpload();
+    setTimeout(function(){ if (typeof syncStatus !== "undefined" && syncStatus === "synced") maybeAutoDriveBackup(); }, 3000);
+  };
+}
+
+applyI18n();
+renderDriveUI();
 </script>
 </body>
 </html>
