@@ -68,6 +68,20 @@ UI and test languages (Bengali / English / Hindi and combinations).
   `ddyutimala@gmail.com` (teacher). Owner flow: student pays on
   WhatsApp → owner adds their Gmail in the Admin Panel → student logs
   in with that Gmail and gets instant access.
+- **Payments and earnings analytics (Dec 2026):** table
+  `public.payments` (id uuid PK, email, amount numeric, currency
+  'INR', paid_at, note, added_by, created_at), RLS on, no direct
+  table access — only SECURITY DEFINER functions, admin-only:
+  `add_allowed(email, note, amount, paid_at)` records a payment row
+  when amount > 0; `record_payment(email, amount, paid_at, note)`
+  for renewals; `list_payments(limit)` newest first;
+  `payment_summary()` returns total / today / last 7 days / last 30
+  days amounts and counts (day boundaries in Asia/Kolkata);
+  `payment_range(from, to)` returns total + count for a custom date
+  range. The Admin Panel shows the earnings cards, the date-range
+  lookup, and the recent-payments list (₹, Indian digit grouping).
+  No payments existed before Dec 2026, so analytics start from the
+  first recorded payment.
 - **Device binding (one account, one device at a time):** each device
   keeps a persistent random ID in localStorage (`mockengine_device_id`).
   Table `public.device_bindings` (`device_id` PK, `user_id`, `email`,

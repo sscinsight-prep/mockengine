@@ -345,7 +345,7 @@ button, select, input:not([type="checkbox"]), textarea { min-height: 44px; }
 /* forms */
 label.f { display: block; margin: 14px 0 6px; font-weight: 600; }
 label.f .opt { font-weight: 400; color: var(--muted); font-size: .88rem; }
-input[type="text"], input[type="number"], input[type="email"], input[type="password"], textarea, select {
+input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="date"], textarea, select {
   width: 100%; border: 1.5px solid var(--border); border-radius: 14px;
   background: var(--surface-2); color: var(--text); padding: 11px 13px;
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -1681,6 +1681,37 @@ a.btn.block { display: flex; width: 100%; }
 .admin-row .ar-email { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
 .admin-row .ar-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .admin-row .btn { flex: 0 0 auto; }
+.admin-row.wrap { flex-wrap: wrap; }
+.admin-row .pay-form {
+  flex: 1 1 100%; min-width: 0; margin-top: 4px; padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.pay-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+.pay-grid > div { flex: 1 1 130px; min-width: 0; }
+.pay-grid label.f { margin-top: 2px; font-size: .9rem; }
+
+/* ---- earnings analytics (admin) ---- */
+.earn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.earn-card {
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.earn-card .ec-label { font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.earn-card .ec-amt { font-size: 1.4rem; font-weight: 800; margin-top: 3px; line-height: 1.15; }
+.earn-card .ec-count { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.earn-range { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 12px; }
+.earn-range > div { flex: 1 1 130px; min-width: 0; }
+.earn-range label.f { margin-top: 2px; font-size: .9rem; }
+.earn-range .btn { flex: 0 0 auto; }
+.pay-row {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.pay-row .pr-main { flex: 1 1 auto; min-width: 0; }
+.pay-row .pr-email { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.pay-row .pr-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.pay-row .pr-amt { flex: 0 0 auto; font-weight: 800; font-size: 1.05rem; color: var(--success); }
 
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
@@ -2412,9 +2443,53 @@ a.btn.block { display: flex; width: 100%; }
     <div class="card" id="adminPanel" style="display:none;margin-top:14px">
       <h2 style="font-size:1.3rem" data-i18n="adminTitle">Admin Panel</h2>
       <p class="muted" data-i18n="adminSub">শুধু এখানে যোগ করা Gmail দিয়েই MockEngine-এ লগইন করে অ্যাপ ব্যবহার করা যাবে। নতুন ছাত্রের সাবস্ক্রিপশন পেমেন্ট হয়ে গেলে তার Gmail-টা এখানে যোগ করে দাও।</p>
-      <p style="margin:10px 0 0"><b id="adminCountLine"></b></p>
+
+      <h3 style="font-size:1.05rem;margin-top:18px" data-i18n="earnTitle">আয়</h3>
+      <div class="earn-grid">
+        <div class="earn-card">
+          <div class="ec-label" data-i18n="earnTotal">মোট আয় (সব সময়)</div>
+          <div class="ec-amt" id="earnTotalAmt">—</div>
+          <div class="ec-count" id="earnTotalCount"></div>
+        </div>
+        <div class="earn-card">
+          <div class="ec-label" data-i18n="earnToday">আজ</div>
+          <div class="ec-amt" id="earnTodayAmt">—</div>
+          <div class="ec-count" id="earnTodayCount"></div>
+        </div>
+        <div class="earn-card">
+          <div class="ec-label" data-i18n="earnLast7">গত ৭ দিন</div>
+          <div class="ec-amt" id="earn7Amt">—</div>
+          <div class="ec-count" id="earn7Count"></div>
+        </div>
+        <div class="earn-card">
+          <div class="ec-label" data-i18n="earnLast30">গত ৩০ দিন</div>
+          <div class="ec-amt" id="earn30Amt">—</div>
+          <div class="ec-count" id="earn30Count"></div>
+        </div>
+      </div>
+      <div class="earn-range">
+        <div>
+          <label class="f" for="earnFrom" data-i18n="earnFrom">এই তারিখ থেকে</label>
+          <input type="date" id="earnFrom" />
+        </div>
+        <div>
+          <label class="f" for="earnTo" data-i18n="earnTo">এই তারিখ পর্যন্ত</label>
+          <input type="date" id="earnTo" />
+        </div>
+        <button class="btn primary" id="btnEarnRange" data-i18n="earnShowBtn">দেখাও</button>
+      </div>
+      <div class="msg" id="earnMsg"></div>
+      <p id="earnRangeResult" style="margin:10px 0 0;font-weight:700"></p>
+      <h3 style="font-size:1.05rem;margin-top:18px" data-i18n="earnRecentTitle">সাম্প্রতিক পেমেন্ট</h3>
+      <div id="earnRecentList"></div>
+
+      <p style="margin:18px 0 0"><b id="adminCountLine"></b></p>
       <label class="f" for="adminNewEmail" data-i18n="adminEmailL">নতুন Gmail যোগ করো</label>
       <input type="email" id="adminNewEmail" placeholder="name@gmail.com" autocomplete="off" />
+      <label class="f" for="adminPayAmount"><span data-i18n="adminAmountL">পেমেন্টের পরিমাণ (₹)</span> <span class="opt" data-i18n="adminAmountOpt">— ঐচ্ছিক; খালি রাখলে পেমেন্ট রেকর্ড হবে না</span></label>
+      <input type="number" id="adminPayAmount" min="0" step="any" inputmode="decimal" placeholder="200" data-i18n-ph="adminAmountPh" autocomplete="off" />
+      <label class="f" for="adminPayDate" data-i18n="adminPayDateL">পেমেন্টের তারিখ</label>
+      <input type="date" id="adminPayDate" />
       <div class="msg" id="adminMsg"></div>
       <button class="btn primary block" id="btnAdminAdd" data-i18n="adminAddBtn">এই Gmail-কে অ্যাক্সেস দাও</button>
       <div id="adminList" style="margin-top:8px"></div>
@@ -2935,6 +3010,7 @@ function setUiLang(v){
   try { localStorage.setItem(UI_LANG_KEY, v); } catch(e){}
   applyI18n();
   renderLibrary();
+  if (typeof adminIsAdmin !== "undefined" && adminIsAdmin){ renderAdminList(); renderEarnings(); renderRecentPayments(); }
   var active = document.querySelector(".view.active");
   if (!active) return;
   if (active.id === "view-library") renderLibraryPage();
@@ -4676,6 +4752,33 @@ var I18N_AUTH = {
   adminRemoveTitle:{bn:"এই Gmail-এর অ্যাক্সেস সরিয়ে দেবে?",en:"Remove this Gmail's access?",hi:"इस Gmail की पहुँच हटाओगे?"},
   adminRemoveWarn:{bn:"সরিয়ে দিলে এই Gmail দিয়ে আর MockEngine-এ ঢোকা যাবে না।",en:"Once removed, this Gmail can no longer get into MockEngine.",hi:"हटाने के बाद इस Gmail से MockEngine में नहीं जाया जा सकेगा।"},
   adminRemoveYes:{bn:"হ্যাঁ, সরিয়ে দাও",en:"Yes, remove it",hi:"हाँ, हटा दो"},
+  earnTitle:{bn:"আয়",en:"Earnings",hi:"कमाई"},
+  earnTotal:{bn:"মোট আয় (সব সময়)",en:"Total earned (all time)",hi:"कुल कमाई (अब तक)"},
+  earnToday:{bn:"আজ",en:"Today",hi:"आज"},
+  earnLast7:{bn:"গত ৭ দিন",en:"Last 7 days",hi:"पिछले 7 दिन"},
+  earnLast30:{bn:"গত ৩০ দিন",en:"Last 30 days",hi:"पिछले 30 दिन"},
+  earnPayments:{bn:"{n}টি পেমেন্ট",en:"{n} payments",hi:"{n} पेमेंट"},
+  earnFrom:{bn:"এই তারিখ থেকে",en:"From date",hi:"इस तारीख़ से"},
+  earnTo:{bn:"এই তারিখ পর্যন্ত",en:"To date",hi:"इस तारीख़ तक"},
+  earnShowBtn:{bn:"দেখাও",en:"Show",hi:"दिखाओ"},
+  earnRangeResult:{bn:"{from} থেকে {to} পর্যন্ত: মোট {amount} ({n}টি পেমেন্ট)",en:"{from} to {to}: total {amount} ({n} payments)",hi:"{from} से {to} तक: कुल {amount} ({n} पेमेंट)"},
+  earnRangeInvalid:{bn:"দুটো তারিখই ঠিক করে বেছে নাও — শুরুর তারিখ শেষের তারিখের পরে হতে পারবে না।",en:"Pick both dates properly — the From date can't be after the To date.",hi:"दोनों तारीख़ें सही से चुनो — शुरू की तारीख़ अंत की तारीख़ के बाद नहीं हो सकती।"},
+  earnRecentTitle:{bn:"সাম্প্রতিক পেমেন্ট",en:"Recent payments",hi:"हाल के पेमेंट"},
+  earnNoPayments:{bn:"এখনো কোনো পেমেন্ট রেকর্ড হয়নি।",en:"No payments recorded yet.",hi:"अभी तक कोई पेमेंट रिकॉर्ड नहीं हुआ।"},
+  earnPaidOn:{bn:"পেমেন্ট: {date}",en:"Paid: {date}",hi:"पेमेंट: {date}"},
+  adminAmountL:{bn:"পেমেন্টের পরিমাণ (₹)",en:"Payment amount (₹)",hi:"पेमेंट की राशि (₹)"},
+  adminAmountOpt:{bn:"— ঐচ্ছিক; খালি রাখলে পেমেন্ট রেকর্ড হবে না",en:"— optional; leave blank to record no payment",hi:"— वैकल्पिक; खाली छोड़ने पर पेमेंट रिकॉर्ड नहीं होगा"},
+  adminAmountPh:{bn:"যেমন: 200",en:"e.g. 200",hi:"जैसे: 200"},
+  adminPayDateL:{bn:"পেমেন্টের তারিখ",en:"Payment date",hi:"पेमेंट की तारीख़"},
+  adminInvalidAmount:{bn:"পরিমাণটা ঠিকঠাক লেখো — ০-এর বেশি একটা সংখ্যা হতে হবে, যেমন 200।",en:"Enter the amount properly — it must be a number above 0, like 200.",hi:"राशि सही से लिखो — 0 से बड़ी एक संख्या होनी चाहिए, जैसे 200।"},
+  adminAddedPaidOk:{bn:"{email} — এই Gmail-কে অ্যাক্সেস দেওয়া হয়েছে, আর {amount} পেমেন্ট রেকর্ড হয়েছে।",en:"{email} — this Gmail now has access, and a payment of {amount} was recorded.",hi:"{email} — इस Gmail को पहुँच दे दी गई है, और {amount} का पेमेंट रिकॉर्ड हो गया है।"},
+  payBtn:{bn:"₹ পেমেন্ট",en:"₹ Payment",hi:"₹ पेमेंट"},
+  payAmountL:{bn:"পরিমাণ (₹) *",en:"Amount (₹) *",hi:"राशि (₹) *"},
+  payDateL:{bn:"তারিখ",en:"Date",hi:"तारीख़"},
+  payNoteL:{bn:"নোট",en:"Note",hi:"नोट"},
+  payNotePh:{bn:"যেমন: ১ মাসের সাবস্ক্রিপশন",en:"e.g. 1 month subscription",hi:"जैसे: 1 महीने का सब्सक्रिप्शन"},
+  payRecordBtn:{bn:"পেমেন্ট রেকর্ড করো",en:"Record payment",hi:"पेमेंट रिकॉर्ड करो"},
+  payOk:{bn:"{email}-এর জন্য {amount} পেমেন্ট রেকর্ড হয়েছে।",en:"A payment of {amount} was recorded for {email}.",hi:"{email} के लिए {amount} का पेमेंट रिकॉर्ड हो गया है।"},
   syncExplain:{bn:"তোমার সব টেস্ট, স্কোর আর Revision Bank অটোমেটিক ক্লাউডে সিঙ্ক হয় — প্রতিটা সেভের পরেই। শুধু তোমার নিজের ডেটাই তুমি দেখতে পাবে।",en:"All your tests, scores and Revision Bank sync to the cloud automatically — after every save. You only ever see your own data.",hi:"तुम्हारे सारे टेस्ट, स्कोर और Revision Bank अपने आप क्लाउड में सिंक होते हैं — हर सेव के बाद। तुम सिर्फ़ अपना ही डेटा देखोगे।"},
   accountBtn:{bn:"অ্যাকাউন্ট",en:"Account",hi:"खाता"},
   stripLoginTitle:{bn:"ডেটা ক্লাউডে সেভ করো",en:"Save your data in the cloud",hi:"डेटा क्लाउड में सेव करो"},
@@ -5077,6 +5180,9 @@ function proceedAfterLogin(uidNow){
 var adminIsAdmin = false;
 var adminListCache = [];
 var adminRemoveTarget = "";
+var adminPayOpenEmail = "";
+var earnSummaryCache = null;
+var earnPaymentsCache = [];
 function adminErrorText(err){
   var detail = "";
   if (err){
@@ -5097,7 +5203,7 @@ function refreshAdminPanel(){
     adminIsAdmin = !!(res && !res.error && res.data === true);
     var p = $("adminPanel");
     if (p) p.style.display = adminIsAdmin ? "" : "none";
-    if (adminIsAdmin) loadAdminList();
+    if (adminIsAdmin){ adminSetDefaultDates(); loadAdminList(); loadEarnings(); }
   }, function(){
     adminIsAdmin = false;
     var p = $("adminPanel");
@@ -5159,9 +5265,100 @@ function renderAdminList(){
       var modal = $("adminRemoveModal");
       if (modal) modal.classList.add("open");
     });
+    var payBtn = document.createElement("button");
+    payBtn.className = "btn small";
+    payBtn.textContent = T("payBtn");
+    payBtn.addEventListener("click", function(){
+      adminPayOpenEmail = (adminPayOpenEmail === (row.email || "")) ? "" : (row.email || "");
+      renderAdminList();
+    });
     d.appendChild(main);
+    d.appendChild(payBtn);
     d.appendChild(btn);
+    if (adminPayOpenEmail && adminPayOpenEmail === (row.email || "")){
+      d.classList.add("wrap");
+      d.appendChild(buildPayForm(row.email || ""));
+    }
     listEl.appendChild(d);
+  });
+}
+/* Inline "record a payment" form shown under one allowed-user row.
+   Amount is required and must be > 0; the date defaults to today. */
+function buildPayForm(email){
+  var form = document.createElement("div");
+  form.className = "pay-form";
+  var grid = document.createElement("div");
+  grid.className = "pay-grid";
+  function field(labelKey, input){
+    var wrap = document.createElement("div");
+    var lab = document.createElement("label");
+    lab.className = "f";
+    lab.textContent = T(labelKey);
+    wrap.appendChild(lab);
+    wrap.appendChild(input);
+    return wrap;
+  }
+  var amt = document.createElement("input");
+  amt.type = "number"; amt.min = "0"; amt.step = "any"; amt.setAttribute("inputmode", "decimal");
+  amt.placeholder = T("adminAmountPh");
+  var dt = document.createElement("input");
+  dt.type = "date"; dt.value = todayInputValue();
+  var note = document.createElement("input");
+  note.type = "text"; note.placeholder = T("payNotePh"); note.autocomplete = "off";
+  grid.appendChild(field("payAmountL", amt));
+  grid.appendChild(field("payDateL", dt));
+  grid.appendChild(field("payNoteL", note));
+  form.appendChild(grid);
+  var msg = document.createElement("div");
+  msg.className = "msg";
+  form.appendChild(msg);
+  var rowEl = document.createElement("div");
+  rowEl.className = "row";
+  rowEl.style.marginTop = "10px";
+  var rec = document.createElement("button");
+  rec.className = "btn primary small";
+  rec.style.flex = "1";
+  rec.textContent = T("payRecordBtn");
+  rec.addEventListener("click", function(){
+    adminRecordPayment(email, amt, dt, note, msg, rec);
+  });
+  var cancel = document.createElement("button");
+  cancel.className = "btn small";
+  cancel.textContent = T("cancel");
+  cancel.addEventListener("click", function(){ adminPayOpenEmail = ""; renderAdminList(); });
+  rowEl.appendChild(rec);
+  rowEl.appendChild(cancel);
+  form.appendChild(rowEl);
+  return form;
+}
+function adminRecordPayment(email, amtEl, dateEl, noteEl, msg, btn){
+  var raw = amtEl ? String(amtEl.value || "").trim() : "";
+  var amount = raw === "" ? NaN : Number(raw);
+  if (!isFinite(amount) || amount <= 0){
+    if (msg) showMsg(msg, T("adminInvalidAmount"), false);
+    return;
+  }
+  if (!sbClient) return;
+  if (btn) btn.disabled = true;
+  var note = noteEl ? String(noteEl.value || "").trim() : "";
+  sbClient.rpc("record_payment", {
+    p_email: email,
+    p_amount: amount,
+    p_paid_at: payDateToISO(dateEl ? dateEl.value : ""),
+    p_note: note || null
+  }).then(function(res){
+    if (btn) btn.disabled = false;
+    if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
+    if (res && res.data === "not_admin"){ if (msg) showMsg(msg, T("adminNotAdmin"), false); return; }
+    if (res && res.data === "invalid_amount"){ if (msg) showMsg(msg, T("adminInvalidAmount"), false); return; }
+    adminPayOpenEmail = "";
+    renderAdminList();
+    var mainMsg = $("adminMsg");
+    if (mainMsg) showMsg(mainMsg, T("payOk", { email: email, amount: fmtINR(amount) }), true);
+    loadEarnings();
+  }, function(err){
+    if (btn) btn.disabled = false;
+    if (msg) showMsg(msg, adminErrorText(err), false);
   });
 }
 function adminAdd(){
@@ -5171,13 +5368,37 @@ function adminAdd(){
     if (msg) showMsg(msg, T("adminInvalidEmail"), false);
     return;
   }
+  /* Optional payment: blank/0 records no payment (e.g. the owner's own
+     accounts); anything typed must be a positive number. */
+  var amtEl = $("adminPayAmount");
+  var rawAmt = amtEl ? String(amtEl.value || "").trim() : "";
+  var amount = null;
+  if (rawAmt !== ""){
+    amount = Number(rawAmt);
+    if (!isFinite(amount) || amount <= 0){
+      if (msg) showMsg(msg, T("adminInvalidAmount"), false);
+      return;
+    }
+  }
   if (!sbClient) return;
-  sbClient.rpc("add_allowed", { p_new_email: email }).then(function(res){
+  var params = { p_new_email: email };
+  if (amount !== null && amount > 0){
+    params.p_amount = amount;
+    var dateEl = $("adminPayDate");
+    params.p_paid_at = payDateToISO(dateEl ? dateEl.value : "");
+  }
+  sbClient.rpc("add_allowed", params).then(function(res){
     if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
     if (res && res.data === "not_admin"){ if (msg) showMsg(msg, T("adminNotAdmin"), false); return; }
-    if (msg) showMsg(msg, T("adminAddedOk", { email: email }), true);
+    if (msg){
+      if (amount !== null && amount > 0) showMsg(msg, T("adminAddedPaidOk", { email: email, amount: fmtINR(amount) }), true);
+      else showMsg(msg, T("adminAddedOk", { email: email }), true);
+    }
     if (inp) inp.value = "";
+    if (amtEl) amtEl.value = "";
+    adminSetDefaultDates();
     loadAdminList();
+    loadEarnings();
   }, function(err){ if (msg) showMsg(msg, adminErrorText(err), false); });
 }
 function adminDoRemove(){
@@ -5191,7 +5412,132 @@ function adminDoRemove(){
     if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
     if (res && res.data === "not_admin"){ if (msg) showMsg(msg, T("adminNotAdmin"), false); return; }
     if (msg) showMsg(msg, T("adminRemovedOk", { email: email }), true);
+    if (adminPayOpenEmail === email) adminPayOpenEmail = "";
     loadAdminList();
+    loadEarnings();
+  }, function(err){ if (msg) showMsg(msg, adminErrorText(err), false); });
+}
+
+/* ---- payments & earnings analytics (admin only) ----
+   All reads go through the SECURITY DEFINER RPCs payment_summary(),
+   list_payments() and payment_range(); day boundaries inside
+   payment_summary() are Asia/Kolkata on the server. Amounts are
+   formatted with Indian digit grouping (en-IN): ₹12,500. */
+function fmtINR(n){
+  var v = Number(n);
+  if (!isFinite(v)) v = 0;
+  return "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+function todayInputValue(){
+  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+}
+/* A date input's yyyy-mm-dd becomes a timestamp at local noon, so the
+   stored day never shifts across timezones. */
+function payDateToISO(dateStr){
+  if (!dateStr) return null;
+  var d = new Date(String(dateStr) + "T12:00:00");
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+function adminSetDefaultDates(){
+  var today = todayInputValue();
+  var addDate = $("adminPayDate");
+  if (addDate && !addDate.value) addDate.value = today;
+  var to = $("earnTo");
+  if (to && !to.value) to.value = today;
+  var from = $("earnFrom");
+  if (from && !from.value){
+    var d = new Date(); d.setDate(d.getDate() - 29);
+    var m = d.getMonth() + 1, day = d.getDate();
+    from.value = d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+}
+function loadEarnings(){
+  if (!sbClient || !adminIsAdmin) return;
+  sbClient.rpc("payment_summary").then(function(res){
+    if (res && res.error) return;
+    var rows = (res && Array.isArray(res.data)) ? res.data : [];
+    earnSummaryCache = rows.length ? rows[0] : null;
+    renderEarnings();
+  }, function(){});
+  sbClient.rpc("list_payments", { p_limit: 100 }).then(function(res){
+    if (res && res.error) return;
+    earnPaymentsCache = (res && Array.isArray(res.data)) ? res.data : [];
+    renderRecentPayments();
+  }, function(){});
+}
+function earnFill(amtId, cntId, amount, count){
+  var a = $(amtId), c = $(cntId);
+  if (a) a.textContent = fmtINR(amount);
+  if (c) c.textContent = T("earnPayments", { n: Number(count) || 0 });
+}
+function renderEarnings(){
+  var s = earnSummaryCache;
+  if (!s) return;
+  earnFill("earnTotalAmt", "earnTotalCount", s.total_amount, s.total_count);
+  earnFill("earnTodayAmt", "earnTodayCount", s.today_amount, s.today_count);
+  earnFill("earn7Amt", "earn7Count", s.last7_amount, s.last7_count);
+  earnFill("earn30Amt", "earn30Count", s.last30_amount, s.last30_count);
+}
+function renderRecentPayments(){
+  var listEl = $("earnRecentList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  if (!earnPaymentsCache.length){
+    var empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = T("earnNoPayments");
+    listEl.appendChild(empty);
+    return;
+  }
+  earnPaymentsCache.forEach(function(row){
+    if (!row) return;
+    var d = document.createElement("div");
+    d.className = "pay-row";
+    var main = document.createElement("div");
+    main.className = "pr-main";
+    var em = document.createElement("div");
+    em.className = "pr-email";
+    em.textContent = row.email || "";
+    var meta = document.createElement("div");
+    meta.className = "pr-meta";
+    var parts = [];
+    if (row.paid_at){
+      var dt = new Date(row.paid_at);
+      if (!isNaN(dt.getTime())) parts.push(T("earnPaidOn", { date: dt.toLocaleDateString() }));
+    }
+    if (row.note) parts.push(String(row.note));
+    meta.textContent = parts.join(" · ");
+    main.appendChild(em);
+    main.appendChild(meta);
+    var amt = document.createElement("div");
+    amt.className = "pr-amt";
+    amt.textContent = fmtINR(row.amount);
+    d.appendChild(main);
+    d.appendChild(amt);
+    listEl.appendChild(d);
+  });
+}
+function adminRangeQuery(){
+  var fromEl = $("earnFrom"), toEl = $("earnTo"), msg = $("earnMsg"), out = $("earnRangeResult");
+  var from = fromEl ? fromEl.value : "", to = toEl ? toEl.value : "";
+  if (!from || !to || from > to){
+    if (msg) showMsg(msg, T("earnRangeInvalid"), false);
+    if (out) out.textContent = "";
+    return;
+  }
+  if (!sbClient) return;
+  sbClient.rpc("payment_range", { p_from: from, p_to: to }).then(function(res){
+    if (res && res.error){ if (msg) showMsg(msg, adminErrorText(res.error), false); return; }
+    var rows = (res && Array.isArray(res.data)) ? res.data : [];
+    var r = rows.length ? rows[0] : { total_amount: 0, payment_count: 0 };
+    if (msg){ msg.textContent = ""; msg.className = "msg"; }
+    if (out) out.textContent = T("earnRangeResult", {
+      from: new Date(from + "T12:00:00").toLocaleDateString(),
+      to: new Date(to + "T12:00:00").toLocaleDateString(),
+      amount: fmtINR(r.total_amount),
+      n: Number(r.payment_count) || 0
+    });
   }, function(err){ if (msg) showMsg(msg, adminErrorText(err), false); });
 }
 
@@ -5376,6 +5722,7 @@ $("btnGateRetry").addEventListener("click", function(){ if (sbUser) proceedAfter
 $("gateLangSel").addEventListener("change", function(){ setUiLang($("gateLangSel").value); });
 /* admin panel wiring */
 $("btnAdminAdd").addEventListener("click", adminAdd);
+$("btnEarnRange").addEventListener("click", adminRangeQuery);
 $("adminNewEmail").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); adminAdd(); } });
 $("btnConfirmAdminRemove").addEventListener("click", adminDoRemove);
 $("btnCancelAdminRemove").addEventListener("click", function(){ adminRemoveTarget = ""; $("adminRemoveModal").classList.remove("open"); });
