@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#100D20" />
+<meta name="theme-color" content="#8B5CF6" />
 <meta name="color-scheme" content="dark" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
 <link rel="icon" href="data:," />
 <title>MockEngine — by SSC Insight Bengali</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1713,6 +1718,30 @@ a.btn.block { display: flex; width: 100%; }
 .pay-row .pr-meta { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .pay-row .pr-amt { flex: 0 0 auto; font-weight: 800; font-size: 1.05rem; color: var(--success); }
 
+/* ---- PWA install ---- */
+.pwa-install-wrap { margin: 0 16px 14px; }
+.view-pad .pwa-install-wrap { margin: 14px 0 0; }
+.pwa-install-btn {
+  width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 16px;
+  background: var(--gradient); color: #fff; font-size: 16.5px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  box-shadow: 0 10px 28px rgba(139,92,246,.42), inset 0 1px 0 rgba(255,255,255,.25);
+  border: 1px solid rgba(216,180,254,.45);
+}
+.pwa-install-btn:active { transform: scale(.97); }
+.pwa-install-btn svg { flex: 0 0 auto; }
+.admin-search-wrap { margin-top: 16px; }
+.admin-search-wrap label.f { margin-top: 0; }
+.admin-search-wrap input { width: 100%; }
+input[type="search"] {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 14px;
+  background: var(--surface-2); color: var(--text); padding: 11px 13px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+input[type="search"]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(139,92,246,.22); }
+.ios-steps { text-align: left; line-height: 1.65; font-size: 15px; color: var(--text); }
+.ios-steps .ios-share-ic { display: inline-grid; place-items: center; vertical-align: -4px; width: 26px; height: 26px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); margin: 0 2px; }
+
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
     animation-duration:.01ms!important;
@@ -1834,6 +1863,13 @@ a.btn.block { display: flex; width: 100%; }
         <div class="as-sub" id="driveStripSub">—</div>
       </div>
       <button class="as-btn" id="driveStripBtn" data-i18n="driveOpenBtn">খোলো</button>
+    </div>
+
+    <div class="pwa-install-wrap" id="installWrapHome" style="display:none">
+      <button class="pwa-install-btn" id="btnInstallHome" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4.2-4.2M12 14 7.8 9.8"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+        <span data-i18n="installBtn">অ্যাপ ইনস্টল করো</span>
+      </button>
     </div>
 
     <div class="hero-card">
@@ -2409,6 +2445,12 @@ a.btn.block { display: flex; width: 100%; }
   <!-- ============ VIEW: ACCOUNT / CLOUD SYNC ============ -->
   <section class="view view-pad" id="view-account">
     <button class="btn ghost small" id="btnAccountBack" data-i18n="backHome">← হোমে ফিরে যাও</button>
+    <div class="pwa-install-wrap" id="installWrapAccount" style="display:none">
+      <button class="pwa-install-btn" id="btnInstallAccount" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4.2-4.2M12 14 7.8 9.8"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>
+        <span data-i18n="installBtn">অ্যাপ ইনস্টল করো</span>
+      </button>
+    </div>
     <div id="authLoggedOut">
       <div class="card">
         <h2 style="font-size:1.3rem" data-i18n="accountTitle">অ্যাকাউন্ট</h2>
@@ -2492,6 +2534,10 @@ a.btn.block { display: flex; width: 100%; }
       <input type="date" id="adminPayDate" />
       <div class="msg" id="adminMsg"></div>
       <button class="btn primary block" id="btnAdminAdd" data-i18n="adminAddBtn">এই Gmail-কে অ্যাক্সেস দাও</button>
+      <div class="admin-search-wrap">
+        <label class="f" for="adminSearchInput" data-i18n="adminSearchL">Gmail দিয়ে খুঁজো</label>
+        <input type="search" id="adminSearchInput" placeholder="যেমন: name@gmail.com" data-i18n-ph="adminSearchPh" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </div>
       <div id="adminList" style="margin-top:8px"></div>
     </div>
     <div class="card" style="margin-top:14px">
@@ -2610,6 +2656,18 @@ a.btn.block { display: flex; width: 100%; }
     <div class="row" style="margin-top:14px">
       <button class="btn primary" id="btnConfirmDriveRestore" style="flex:1" data-i18n="driveRestoreYes">হ্যাঁ, Restore করো</button>
       <button class="btn" id="btnCancelDriveRestore" data-i18n="cancel">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<!-- iOS install instructions modal (Safari has no beforeinstallprompt) -->
+<div class="modal" id="iosInstallModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h3 style="font-size:1.2rem" data-i18n="iosInstallTitle">হোম স্ক্রিনে যোগ করো</h3>
+    <p class="ios-steps" style="margin-top:10px"><span data-i18n="iosInstallSteps">Safari-তে নিচের Share বোতামে ট্যাপ করো, তারপর “Add to Home Screen” বেছে নাও — MockEngine তোমার হোম স্ক্রিনে অ্যাপের মতো যোগ হয়ে যাবে।</span></p>
+    <div class="row" style="margin-top:14px">
+      <button class="btn primary" id="btnIosInstallDone" style="flex:1" data-i18n="iosInstallDone">হয়ে গেছে — যোগ করেছি</button>
+      <button class="btn" id="btnIosInstallClose" data-i18n="cancel">বাতিল</button>
     </div>
   </div>
 </div>
@@ -4752,6 +4810,13 @@ var I18N_AUTH = {
   adminRemoveTitle:{bn:"এই Gmail-এর অ্যাক্সেস সরিয়ে দেবে?",en:"Remove this Gmail's access?",hi:"इस Gmail की पहुँच हटाओगे?"},
   adminRemoveWarn:{bn:"সরিয়ে দিলে এই Gmail দিয়ে আর MockEngine-এ ঢোকা যাবে না।",en:"Once removed, this Gmail can no longer get into MockEngine.",hi:"हटाने के बाद इस Gmail से MockEngine में नहीं जाया जा सकेगा।"},
   adminRemoveYes:{bn:"হ্যাঁ, সরিয়ে দাও",en:"Yes, remove it",hi:"हाँ, हटा दो"},
+  adminSearchL:{bn:"Gmail দিয়ে খুঁজো",en:"Search by Gmail",hi:"Gmail से खोजो"},
+  adminSearchPh:{bn:"যেমন: name@gmail.com",en:"e.g. name@gmail.com",hi:"जैसे: name@gmail.com"},
+  adminSearchEmpty:{bn:"কোনো ব্যবহারকারী পাওয়া যায়নি — অন্য Gmail দিয়ে খুঁজে দেখো।",en:"No users found — try searching with a different Gmail.",hi:"कोई उपयोगकर्ता नहीं मिला — दूसरे Gmail से खोजकर देखो।"},
+  installBtn:{bn:"অ্যাপ ইনস্টল করো",en:"Install App",hi:"ऐप इंस्टॉल करो"},
+  iosInstallTitle:{bn:"হোম স্ক্রিনে যোগ করো",en:"Add to Home Screen",hi:"होम स्क्रीन पर जोड़ो"},
+  iosInstallSteps:{bn:"Safari-তে নিচের Share বোতামে ট্যাপ করো, তারপর “Add to Home Screen” বেছে নাও — MockEngine তোমার হোম স্ক্রিনে অ্যাপের মতো যোগ হয়ে যাবে।",en:"In Safari, tap the Share button below, then choose “Add to Home Screen” — MockEngine will be added to your home screen just like an app.",hi:"Safari में नीचे Share बटन पर टैप करो, फिर “Add to Home Screen” चुनो — MockEngine तुम्हारी होम स्क्रीन पर ऐप की तरह जुड़ जाएगा।"},
+  iosInstallDone:{bn:"হয়ে গেছে — যোগ করেছি",en:"Done — I added it",hi:"हो गया — मैंने जोड़ लिया"},
   earnTitle:{bn:"আয়",en:"Earnings",hi:"कमाई"},
   earnTotal:{bn:"মোট আয় (সব সময়)",en:"Total earned (all time)",hi:"कुल कमाई (अब तक)"},
   earnToday:{bn:"আজ",en:"Today",hi:"आज"},
@@ -5179,6 +5244,7 @@ function proceedAfterLogin(uidNow){
    'ok' or 'not_admin'. Every RPC error is shown, never swallowed. */
 var adminIsAdmin = false;
 var adminListCache = [];
+var adminSearchQuery = "";
 var adminRemoveTarget = "";
 var adminPayOpenEmail = "";
 var earnSummaryCache = null;
@@ -5235,7 +5301,18 @@ function renderAdminList(){
     listEl.appendChild(empty);
     return;
   }
-  adminListCache.forEach(function(row){
+  var q = String(adminSearchQuery || "").trim().toLowerCase();
+  var filtered = q ? adminListCache.filter(function(row){
+    return row && String(row.email || "").toLowerCase().indexOf(q) > -1;
+  }) : adminListCache;
+  if (!filtered.length){
+    var noHit = document.createElement("p");
+    noHit.className = "muted";
+    noHit.textContent = T("adminSearchEmpty");
+    listEl.appendChild(noHit);
+    return;
+  }
+  filtered.forEach(function(row){
     if (!row) return;
     var d = document.createElement("div");
     d.className = "admin-row";
@@ -5722,6 +5799,8 @@ $("btnGateRetry").addEventListener("click", function(){ if (sbUser) proceedAfter
 $("gateLangSel").addEventListener("change", function(){ setUiLang($("gateLangSel").value); });
 /* admin panel wiring */
 $("btnAdminAdd").addEventListener("click", adminAdd);
+var adminSearchEl = $("adminSearchInput");
+if (adminSearchEl) adminSearchEl.addEventListener("input", function(){ adminSearchQuery = adminSearchEl.value || ""; renderAdminList(); });
 $("btnEarnRange").addEventListener("click", adminRangeQuery);
 $("adminNewEmail").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); adminAdd(); } });
 $("btnConfirmAdminRemove").addEventListener("click", adminDoRemove);
@@ -6159,6 +6238,129 @@ if (typeof uploadCloud === "function"){
 
 applyI18n();
 renderDriveUI();
+</script>
+
+<script>
+/* ================= PWA — INSTALLABLE APP =================
+   The app is served as a single index.html with manifest.json and
+   sw.js sitting next to it (relative paths, so it works both on
+   GitHub Pages and anywhere else the three files are hosted
+   together). A failed service-worker registration (e.g. the files
+   are not next to this page, or the browser has no SW support)
+   must never break the app — every call is guarded. */
+(function(){
+  "use strict";
+  var PWA_INSTALLED_KEY = "mockEnginePwaInstalled_v1";
+  var deferredPrompt = null;
+  var pwaMarkedInstalled = false;
+  try { pwaMarkedInstalled = localStorage.getItem(PWA_INSTALLED_KEY) === "1"; } catch (e) {}
+
+  function pwaIsStandalone(){
+    try {
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    } catch (e) {}
+    return window.navigator && window.navigator.standalone === true;
+  }
+  function pwaIsIOS(){
+    var ua = (window.navigator && window.navigator.userAgent) || "";
+    if (/iphone|ipad|ipod/i.test(ua)) return true;
+    /* iPadOS 13+ reports as Macintosh but has touch */
+    return !!(window.navigator && window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+  }
+  function pwaMarkInstalled(){
+    pwaMarkedInstalled = true;
+    try { localStorage.setItem(PWA_INSTALLED_KEY, "1"); } catch (e) {}
+  }
+  function updateInstallUI(){
+    var show = false;
+    if (!pwaIsStandalone() && !pwaMarkedInstalled){
+      if (deferredPrompt) show = true;
+      else if (pwaIsIOS()) show = true; /* Safari has no beforeinstallprompt */
+    }
+    var wraps = ["installWrapHome", "installWrapAccount"];
+    for (var i = 0; i < wraps.length; i++){
+      var w = document.getElementById(wraps[i]);
+      if (w) w.style.display = show ? "" : "none";
+    }
+  }
+  function onInstallTap(){
+    if (deferredPrompt){
+      var promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        promptEvent.prompt();
+        if (promptEvent.userChoice && typeof promptEvent.userChoice.then === "function"){
+          promptEvent.userChoice.then(function(choice){
+            if (choice && choice.outcome === "accepted"){
+              /* the appinstalled event normally follows and hides
+                 the button for good; mark it now as well so the
+                 button never lingers after a successful install */
+              pwaMarkInstalled();
+            }
+            updateInstallUI();
+          }, function(){ updateInstallUI(); });
+        } else {
+          updateInstallUI();
+        }
+      } catch (e) { updateInstallUI(); }
+      return;
+    }
+    /* iOS Safari: no install prompt exists — show the Share →
+       Add to Home Screen instructions in-page instead. */
+    var modal = document.getElementById("iosInstallModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    updateInstallUI();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredPrompt = null;
+    pwaMarkInstalled();
+    updateInstallUI();
+  });
+  try {
+    if (window.matchMedia){
+      var mq = window.matchMedia("(display-mode: standalone)");
+      var onModeChange = function(){ updateInstallUI(); };
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onModeChange);
+      else if (typeof mq.addListener === "function") mq.addListener(onModeChange);
+    }
+  } catch (e) {}
+
+  var homeBtn = document.getElementById("btnInstallHome");
+  if (homeBtn) homeBtn.addEventListener("click", onInstallTap);
+  var acctBtn = document.getElementById("btnInstallAccount");
+  if (acctBtn) acctBtn.addEventListener("click", onInstallTap);
+  var iosDone = document.getElementById("btnIosInstallDone");
+  if (iosDone) iosDone.addEventListener("click", function(){
+    pwaMarkInstalled();
+    var modal = document.getElementById("iosInstallModal");
+    if (modal) modal.classList.remove("open");
+    updateInstallUI();
+  });
+  var iosClose = document.getElementById("btnIosInstallClose");
+  if (iosClose) iosClose.addEventListener("click", function(){
+    var modal = document.getElementById("iosInstallModal");
+    if (modal) modal.classList.remove("open");
+  });
+
+  /* Service worker: register on load, fully guarded. */
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      try {
+        var reg = navigator.serviceWorker.register("./sw.js");
+        if (reg && typeof reg.catch === "function") reg.catch(function(){});
+      } catch (e) {}
+    });
+  }
+
+  updateInstallUI();
+  if (typeof applyI18n === "function") applyI18n();
+  updateInstallUI();
+})();
 </script>
 </body>
 </html>

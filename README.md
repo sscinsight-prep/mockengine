@@ -147,11 +147,26 @@ UI and test languages (Bengali / English / Hindi and combinations).
 - **Manual backup also exists:** the app can export the whole state as a
   `.json` file and import it back, no Google setup needed.
 
+## PWA — installable app
+
+The app is a Progressive Web App: `manifest.json`, `sw.js` (versioned
+cache `mockengine-v1`) and the icons (`icon-192.png`, `icon-512.png`,
+`icon-512-maskable.png`, built from the in-app book+tick SVG logo) sit
+next to `index.html` in the repo root, referenced with relative paths.
+An "Install App" button (Home + Account) shows only while the app is
+installable and not yet installed — `beforeinstallprompt` on
+Android/Chrome, Share → Add to Home Screen instructions on iOS — and
+hides on `appinstalled` and in standalone display mode. **When pushing
+a change, bump the `CACHE` version in `sw.js`** so installed apps pick
+up the new shell instead of serving the old cached one. The Drive
+backup copy is HTML-only; PWA files live only in this repo.
+
 ## Deploying a change
 
 1. Edit `index.html` (it is the whole app — there is no build step).
 2. Commit + push to `main` — GitHub Pages redeploys automatically,
-   same live link.
+   same live link. Push `manifest.json`, `sw.js` and the icons together
+   with `index.html` whenever any of them changes.
 3. Also replace the backup copy in Google Drive folder "MockEngine"
    (file `book-to-mock-test-app.html`, same file ID on every update):
    https://drive.google.com/drive/folders/1u1pwidVkVT4cX6oNcz3OCm1P3kPjXRaX
